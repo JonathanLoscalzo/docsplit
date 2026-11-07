@@ -83,6 +83,8 @@ jq -n --slurpfile c examples/packet/checklist.json \
 Two tools for an agent: `list_pipelines()` and `split_packet(packet, checklist, pipeline?)`. The returned object is
 the `RunResult` without spans. Same trust note as above applies to `packet.uri`.
 
+How to serve several clients with different configurations, or consume from a queue: [deployment.md](deployment.md).
+
 ## Environment variables
 
 | Variable | Used for |

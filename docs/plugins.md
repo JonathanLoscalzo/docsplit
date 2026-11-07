@@ -83,6 +83,8 @@ The contract is a `Protocol` ([extending.md](extending.md#write-a-stage)), not a
 core imports nothing from the plugin. The only link in this repository is that the development dependency group
 includes `docsplit-strands` so it can be tested together.
 
+Using plugins to give each client its own set of components: [deployment.md](deployment.md).
+
 ## Create your own
 
 ```text
