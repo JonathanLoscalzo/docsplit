@@ -16,8 +16,9 @@ every step can be swapped, measured the same way and compared on the same harnes
 | 6 | [evals.md](evals.md) | How evaluation works, the metrics, comparing strategies, building a dataset |
 | 7 | [metrics-and-records.md](metrics-and-records.md) | What each stage measures and what a saved run contains |
 | 8 | [clients.md](clients.md) | CLI, HTTP API, MCP and every environment variable |
-| 9 | [extending.md](extending.md) | Write your own stage, model adapter, OCR engine, tracer or runner |
-| 10 | [development.md](development.md) | Tooling, tests, CI, releases |
+| 9 | [plugins.md](plugins.md) | How plugins are discovered through entry points, and how to write one |
+| 10 | [extending.md](extending.md) | Write your own stage, model adapter, OCR engine, tracer or runner |
+| 11 | [development.md](development.md) | Tooling, tests, CI, releases |
 
 [sequence.md](sequence.md) has the call sequence of `docsplit eval` as a diagram.
 
@@ -30,6 +31,7 @@ every step can be swapped, measured the same way and compared on the same harnes
 | Compare two strategies on my own PDFs | [evals.md](evals.md#building-a-dataset-from-your-own-pdfs) |
 | Change the model or the AWS account | [models.md](models.md#configuring-bedrock) |
 | Add a new strategy (with or without a model) | [extending.md](extending.md#write-a-stage) |
+| Understand how a plugin gets loaded | [plugins.md](plugins.md) |
 | Re-score saved runs without paying for the models again | [evals.md](evals.md#re-scoring-saved-runs-free) |
 | Understand why a run failed or missed a document | [evals.md](evals.md#debugging-a-miss) |
 | Use another tracing backend (Langfuse, OpenTelemetry) | [extending.md](extending.md#plug-in-a-tracer) |

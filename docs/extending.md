@@ -65,7 +65,8 @@ registry.register("detector", "title_regex", TitleRegexDetector)
 pipeline = Pipeline.from_yaml(Path("examples/custom_stage/title_regex.yaml"), registry)
 ```
 
-As an installable plugin (what `docsplit-strands` does), so the CLI picks it up with no code changes:
+As an installable plugin (what `docsplit-strands` does), so the CLI picks it up with no code changes. How the
+discovery works, step by step and with its pitfalls: [plugins.md](plugins.md).
 
 ```toml
 # your package's pyproject.toml
