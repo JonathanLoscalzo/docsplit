@@ -1,0 +1,24 @@
+# Strategy 2: Strands + OCR + text-only model. Text layer first, OCR only on weak pages.
+# Settings come from .env (AWS_PROFILE, AWS_REGION, DOCSPLIT_TEXT_MODEL_ID).
+name: strands_ocr_llm
+version: 1
+stages:
+  - optimize:
+      use: chain
+      target_mb: 15
+      stages: [{use: pdfcpu}, {use: qpdf}]
+  - extract:
+      use: ocr_fallback
+      min_quality: 0.6
+      base: {use: pdfium}
+      engine: {use: rapidocr, scale: 2.0}
+  - detect:
+      use: chunked
+      chunk_size: 60
+      inner:
+        use: strands_ocr_llm
+        model:
+          provider: bedrock
+          model_id: ${DOCSPLIT_TEXT_MODEL_ID}
+          region_name: ${AWS_REGION:-us-east-2}
+  - validate: {use: coverage}

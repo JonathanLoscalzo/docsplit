@@ -1,0 +1,23 @@
+# Strategy 1: Strands + multimodal model. The pages are rendered to images and sent to the model.
+# Settings come from .env (AWS_PROFILE, AWS_REGION, DOCSPLIT_MULTIMODAL_MODEL_ID).
+name: strands_multimodal
+version: 1
+stages:
+  # Always shrink first: pdfcpu (fast, optional) then qpdf (robust). Keeps the smallest valid
+  # result; stops early once the packet is under target_mb. Falls back to the original file.
+  - optimize:
+      use: chain
+      target_mb: 15
+      stages: [{use: pdfcpu}, {use: qpdf}]
+  - detect:
+      use: chunked
+      chunk_size: 30
+      inner:
+        use: strands_multimodal
+        scale: 1.0
+        image_format: jpeg
+        model:
+          provider: bedrock
+          model_id: ${DOCSPLIT_MULTIMODAL_MODEL_ID}
+          region_name: ${AWS_REGION:-us-east-2}
+  - validate: {use: coverage}
