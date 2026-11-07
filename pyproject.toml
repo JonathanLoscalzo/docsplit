@@ -1,0 +1,79 @@
+[project]
+name = "docsplit"
+version = "0.1.0"
+description = "Modular, asyncio-first pipeline for splitting multi-document PDF packets: swappable stages, per-stage metadata, and thin clients (CLI, FastAPI, MCP)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["pydantic>=2.7,<3", "pyyaml>=6", "python-dotenv>=1"]
+
+[project.optional-dependencies]
+pdf = ["pypdfium2>=4", "pillow>=10"]
+api = ["fastapi>=0.110", "uvicorn>=0.29"]
+mcp = ["fastmcp>=2"]
+
+[project.scripts]
+docsplit = "docsplit.clients.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/docsplit"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "pytest-cov>=5",
+  "ruff>=0.5",
+  "pyright>=1.1.370",
+  "ty>=0.0.1",
+  "bandit[toml]>=1.7",
+  "httpx>=0.27",
+  "types-pyyaml",
+  "docsplit-strands[ocr]",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests", "plugins"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["src/docsplit"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests", "plugins/docsplit-strands/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "TID", "RUF", "SIM"]
+ignore = ["S101"] # asserts are fine in tests; bandit covers src
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "ASYNC240"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.pyright]
+include = ["src", "tests", "plugins"]
+typeCheckingMode = "standard"
+pythonVersion = "3.11"
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
+
+[tool.uv.workspace]
+members = ["plugins/*"]
+
+[tool.uv.sources]
+docsplit-strands = { workspace = true }
