@@ -1,0 +1,10 @@
+# Vision model reads the pages directly. Simulated components (fake_*): swap in real adapters.
+name: multimodal
+version: 1
+stages:
+  - optimize: {use: fake_shrink, when: "size_mb > 20"}
+  - detect:
+      use: chunked
+      chunk_size: 6
+      inner: {use: multimodal, llm: {use: fake_vision}}
+  - validate: {use: coverage}

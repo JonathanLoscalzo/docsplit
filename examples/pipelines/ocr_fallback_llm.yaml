@@ -1,0 +1,15 @@
+# Text layer, OCR only on weak pages, then a text LLM.
+name: ocr_fallback_llm
+version: 1
+stages:
+  - optimize: {use: fake_shrink, when: "size_mb > 20"}
+  - extract:
+      use: ocr_fallback
+      min_quality: 0.6
+      base: {use: inline}
+      engine: {use: fake_ocr}
+  - detect:
+      use: chunked
+      chunk_size: 6
+      inner: {use: ocr_llm, llm: {use: fake_text}}
+  - validate: {use: coverage}

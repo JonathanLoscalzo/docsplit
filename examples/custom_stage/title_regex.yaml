@@ -1,0 +1,15 @@
+# A pipeline with no model at all: OCR the pages, then match titles with regexes.
+# Needs the detector registered first (see docs/extending.md); it is not built in.
+name: title_regex
+stages:
+  - extract:
+      use: ocr_fallback
+      base: {use: pdfium}
+      engine: {use: rapidocr}
+  - detect:
+      use: title_regex
+      patterns:
+        FORM_A: "identification form"
+        FORM_B: "compliance statement"
+        ANNEX_1: "technical annex"
+  - validate: {use: coverage}

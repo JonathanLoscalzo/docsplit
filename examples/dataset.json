@@ -1,0 +1,399 @@
+{
+  "cases": [
+    {
+      "id": "clean-8",
+      "packet": {
+        "id": "clean-8",
+        "uri": "mem://clean-8",
+        "page_count": 8,
+        "size_bytes": 5242880,
+        "meta": {
+          "pages": [
+            {
+              "number": 1,
+              "image_label": "COVER",
+              "text": "TITLE: COVER\nbody of page 1",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: COVER\nbody of page 1"
+            },
+            {
+              "number": 2,
+              "image_label": "FORM_A",
+              "text": "TITLE: FORM_A\nbody of page 2",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_A\nbody of page 2"
+            },
+            {
+              "number": 3,
+              "image_label": "FORM_A",
+              "text": "TITLE: FORM_A\nbody of page 3",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_A\nbody of page 3"
+            },
+            {
+              "number": 4,
+              "image_label": "FORM_A",
+              "text": "TITLE: FORM_A\nbody of page 4",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_A\nbody of page 4"
+            },
+            {
+              "number": 5,
+              "image_label": "FORM_B",
+              "text": "TITLE: FORM_B\nbody of page 5",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_B\nbody of page 5"
+            },
+            {
+              "number": 6,
+              "image_label": "FORM_B",
+              "text": "TITLE: FORM_B\nbody of page 6",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_B\nbody of page 6"
+            },
+            {
+              "number": 7,
+              "image_label": "ANNEX_1",
+              "text": "TITLE: ANNEX_1\nbody of page 7",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: ANNEX_1\nbody of page 7"
+            },
+            {
+              "number": 8,
+              "image_label": "ANNEX_1",
+              "text": "TITLE: ANNEX_1\nbody of page 8",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: ANNEX_1\nbody of page 8"
+            }
+          ]
+        }
+      },
+      "checklist": {
+        "version": "demo-1",
+        "items": [
+          {
+            "id": "FORM_A",
+            "name": "Identification form"
+          },
+          {
+            "id": "FORM_B",
+            "name": "Compliance statement"
+          },
+          {
+            "id": "ANNEX_1",
+            "name": "Technical annex",
+            "max_pages": 6
+          }
+        ]
+      },
+      "expected": {
+        "documents": [
+          {
+            "item_id": "FORM_A",
+            "page_start": 2,
+            "page_end": 4
+          },
+          {
+            "item_id": "FORM_B",
+            "page_start": 5,
+            "page_end": 6
+          },
+          {
+            "item_id": "ANNEX_1",
+            "page_start": 7,
+            "page_end": 8
+          }
+        ],
+        "unmatched": [
+          {
+            "page_start": 1,
+            "page_end": 1,
+            "reason": "not in checklist"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scan-10",
+      "packet": {
+        "id": "scan-10",
+        "uri": "mem://scan-10",
+        "page_count": 10,
+        "size_bytes": 31457280,
+        "meta": {
+          "pages": [
+            {
+              "number": 1,
+              "image_label": "FORM_A",
+              "text": "TITLE: FORM_A\nbody of page 1",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_A\nbody of page 1"
+            },
+            {
+              "number": 2,
+              "image_label": "FORM_A",
+              "text": "TITLE: ???\n@@ ## ~~",
+              "text_quality": 0.3,
+              "ocr_text": "TITLE: FORM_A\nbody of page 2"
+            },
+            {
+              "number": 3,
+              "image_label": "FORM_A",
+              "text": "TITLE: FORM_A\nbody of page 3",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_A\nbody of page 3"
+            },
+            {
+              "number": 4,
+              "image_label": "FORM_B",
+              "text": "TITLE: FORM_B\nbody of page 4",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_B\nbody of page 4"
+            },
+            {
+              "number": 5,
+              "image_label": "FORM_B",
+              "text": "TITLE: FORM_B\nbody of page 5",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_B\nbody of page 5"
+            },
+            {
+              "number": 6,
+              "image_label": "SEPARATOR",
+              "text": "TITLE: SEPARATOR\nbody of page 6",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: SEPARATOR\nbody of page 6"
+            },
+            {
+              "number": 7,
+              "image_label": "ANNEX_1",
+              "text": "TITLE: ANNEX_1\nbody of page 7",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: ANNEX_1\nbody of page 7"
+            },
+            {
+              "number": 8,
+              "image_label": "ANNEX_1",
+              "text": "TITLE: ANNEX_1\nbody of page 8",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: ANNEX_1\nbody of page 8"
+            },
+            {
+              "number": 9,
+              "image_label": "ANNEX_1",
+              "text": "TITLE: ???\n@@ ## ~~",
+              "text_quality": 0.3,
+              "ocr_text": "TITLE: ANNEX_1\nbody of page 9"
+            },
+            {
+              "number": 10,
+              "image_label": "ANNEX_1",
+              "text": "TITLE: ANNEX_1\nbody of page 10",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: ANNEX_1\nbody of page 10"
+            }
+          ]
+        }
+      },
+      "checklist": {
+        "version": "demo-1",
+        "items": [
+          {
+            "id": "FORM_A",
+            "name": "Identification form"
+          },
+          {
+            "id": "FORM_B",
+            "name": "Compliance statement"
+          },
+          {
+            "id": "ANNEX_1",
+            "name": "Technical annex",
+            "max_pages": 6
+          }
+        ]
+      },
+      "expected": {
+        "documents": [
+          {
+            "item_id": "FORM_A",
+            "page_start": 1,
+            "page_end": 3
+          },
+          {
+            "item_id": "FORM_B",
+            "page_start": 4,
+            "page_end": 5
+          },
+          {
+            "item_id": "ANNEX_1",
+            "page_start": 7,
+            "page_end": 10
+          }
+        ],
+        "unmatched": [
+          {
+            "page_start": 6,
+            "page_end": 6,
+            "reason": "not in checklist"
+          }
+        ]
+      }
+    },
+    {
+      "id": "long-14",
+      "packet": {
+        "id": "long-14",
+        "uri": "mem://long-14",
+        "page_count": 14,
+        "size_bytes": 12582912,
+        "meta": {
+          "pages": [
+            {
+              "number": 1,
+              "image_label": "COVER",
+              "text": "TITLE: COVER\nbody of page 1",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: COVER\nbody of page 1"
+            },
+            {
+              "number": 2,
+              "image_label": "FORM_A",
+              "text": "TITLE: FORM_A\nbody of page 2",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_A\nbody of page 2"
+            },
+            {
+              "number": 3,
+              "image_label": "FORM_A",
+              "text": "TITLE: FORM_A\nbody of page 3",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_A\nbody of page 3"
+            },
+            {
+              "number": 4,
+              "image_label": "FORM_A",
+              "text": "TITLE: FORM_A\nbody of page 4",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_A\nbody of page 4"
+            },
+            {
+              "number": 5,
+              "image_label": "FORM_A",
+              "text": "TITLE: FORM_A\nbody of page 5",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_A\nbody of page 5"
+            },
+            {
+              "number": 6,
+              "image_label": "FORM_A",
+              "text": "TITLE: FORM_A\nbody of page 6",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_A\nbody of page 6"
+            },
+            {
+              "number": 7,
+              "image_label": "FORM_A",
+              "text": "TITLE: FORM_A\nbody of page 7",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_A\nbody of page 7"
+            },
+            {
+              "number": 8,
+              "image_label": "FORM_B",
+              "text": "TITLE: FORM_B\nbody of page 8",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_B\nbody of page 8"
+            },
+            {
+              "number": 9,
+              "image_label": "FORM_B",
+              "text": "TITLE: FORM_B\nbody of page 9",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: FORM_B\nbody of page 9"
+            },
+            {
+              "number": 10,
+              "image_label": "ANNEX_1",
+              "text": "TITLE: ANNEX_1\nbody of page 10",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: ANNEX_1\nbody of page 10"
+            },
+            {
+              "number": 11,
+              "image_label": "ANNEX_1",
+              "text": "TITLE: ANNEX_1\nbody of page 11",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: ANNEX_1\nbody of page 11"
+            },
+            {
+              "number": 12,
+              "image_label": "ANNEX_1",
+              "text": "TITLE: ANNEX_1\nbody of page 12",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: ANNEX_1\nbody of page 12"
+            },
+            {
+              "number": 13,
+              "image_label": "ANNEX_1",
+              "text": "TITLE: ANNEX_1\nbody of page 13",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: ANNEX_1\nbody of page 13"
+            },
+            {
+              "number": 14,
+              "image_label": "ANNEX_1",
+              "text": "TITLE: ANNEX_1\nbody of page 14",
+              "text_quality": 0.95,
+              "ocr_text": "TITLE: ANNEX_1\nbody of page 14"
+            }
+          ]
+        }
+      },
+      "checklist": {
+        "version": "demo-1",
+        "items": [
+          {
+            "id": "FORM_A",
+            "name": "Identification form"
+          },
+          {
+            "id": "FORM_B",
+            "name": "Compliance statement"
+          },
+          {
+            "id": "ANNEX_1",
+            "name": "Technical annex",
+            "max_pages": 6
+          }
+        ]
+      },
+      "expected": {
+        "documents": [
+          {
+            "item_id": "FORM_A",
+            "page_start": 2,
+            "page_end": 7
+          },
+          {
+            "item_id": "FORM_B",
+            "page_start": 8,
+            "page_end": 9
+          },
+          {
+            "item_id": "ANNEX_1",
+            "page_start": 10,
+            "page_end": 14
+          }
+        ],
+        "unmatched": [
+          {
+            "page_start": 1,
+            "page_end": 1,
+            "reason": "not in checklist"
+          }
+        ]
+      }
+    }
+  ]
+}

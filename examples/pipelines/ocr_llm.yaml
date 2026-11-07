@@ -1,0 +1,10 @@
+# Text layer only, then a text LLM. Cheap, but blind where the text layer is poor.
+name: ocr_llm
+version: 1
+stages:
+  - extract: {use: inline}
+  - detect:
+      use: chunked
+      chunk_size: 6
+      inner: {use: ocr_llm, llm: {use: fake_text}}
+  - validate: {use: coverage}

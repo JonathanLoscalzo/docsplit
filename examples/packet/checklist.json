@@ -1,0 +1,14 @@
+[
+  {
+    "id": "FORM_A",
+    "name": "Identification form"
+  },
+  {
+    "id": "FORM_B",
+    "name": "Compliance statement"
+  },
+  {
+    "id": "ANNEX_1",
+    "name": "Technical annex"
+  }
+]

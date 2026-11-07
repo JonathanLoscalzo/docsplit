@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "id": "example",
+      "packet": {
+        "id": "example",
+        "uri": "examples/packet/packet.pdf",
+        "page_count": 6,
+        "size_bytes": 611716
+      },
+      "checklist": {
+        "items": [
+          {
+            "id": "FORM_A",
+            "name": "Identification form"
+          },
+          {
+            "id": "FORM_B",
+            "name": "Compliance statement"
+          },
+          {
+            "id": "ANNEX_1",
+            "name": "Technical annex"
+          }
+        ]
+      },
+      "expected": {
+        "documents": [
+          {
+            "item_id": "FORM_A",
+            "page_start": 2,
+            "page_end": 3
+          },
+          {
+            "item_id": "FORM_B",
+            "page_start": 4,
+            "page_end": 5
+          },
+          {
+            "item_id": "ANNEX_1",
+            "page_start": 6,
+            "page_end": 6
+          }
+        ]
+      }
+    }
+  ]
+}
