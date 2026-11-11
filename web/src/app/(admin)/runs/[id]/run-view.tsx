@@ -1,0 +1,98 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { StatusBadge } from "@/components/status-badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { createClient } from "@/lib/supabase/client";
+import type { Run } from "@/lib/types";
+
+export function RunView({ initial, filename, pdfUrl }: { initial: Run; filename: string; pdfUrl: string | null }) {
+  const [run, setRun] = useState(initial);
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const ch = supabase
+      .channel(`run-${initial.id}`)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "runs", filter: `id=eq.${initial.id}` },
+        (p) => setRun((r) => ({ ...r, ...(p.new as Run) })))
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [initial.id]);
+
+  const names = Object.fromEntries(run.checklist.items.map((i) => [i.id, i.name]));
+  const out = run.output;
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <h1 className="text-xl font-semibold">{filename}</h1>
+          <StatusBadge status={run.status} />
+        </div>
+        {run.error && <p className="text-sm text-destructive">{run.error}</p>}
+        {(run.status === "queued" || run.status === "running") && <p className="text-sm text-muted-foreground">Procesando…</p>}
+
+        {out && (
+          <Card>
+            <CardHeader><CardTitle>Documentos</CardTitle></CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader><TableRow><TableHead>Documento</TableHead><TableHead>Páginas</TableHead></TableRow></TableHeader>
+                <TableBody>
+                  {out.documents.map((d, i) => (
+                    <TableRow key={i} className="cursor-pointer" onClick={() => setPage(d.page_start)}>
+                      <TableCell>{names[d.item_id] ?? d.item_id}</TableCell>
+                      <TableCell>{d.page_start}–{d.page_end}</TableCell>
+                    </TableRow>
+                  ))}
+                  {out.unmatched.map((u, i) => (
+                    <TableRow key={`u${i}`} className="text-muted-foreground" onClick={() => setPage(u.page_start)}>
+                      <TableCell>Sin clasificar ({u.reason})</TableCell>
+                      <TableCell>{u.page_start}–{u.page_end}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              {out.violations.length > 0 && (
+                <ul className="mt-3 list-disc pl-5 text-sm text-destructive">
+                  {out.violations.map((v, i) => <li key={i}>{v}</li>)}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {run.metadata && (
+          <Card>
+            <CardHeader><CardTitle>Etapas · {run.pipeline}</CardTitle></CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow><TableHead>Etapa</TableHead><TableHead>Estado</TableHead>
+                    <TableHead className="text-right">Tokens</TableHead><TableHead className="text-right">Seg.</TableHead></TableRow>
+                </TableHeader>
+                <TableBody>
+                  {run.metadata.stages.map((s, i) => (
+                    <TableRow key={i}>
+                      <TableCell>{s.name}: {s.use}</TableCell>
+                      <TableCell>{s.skipped ? "omitida" : s.status}</TableCell>
+                      <TableCell className="text-right">{(s.metrics.tokens_in ?? 0) + (s.metrics.tokens_out ?? 0)}</TableCell>
+                      <TableCell className="text-right">{(s.metrics.duration_s ?? 0).toFixed(1)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
+      {pdfUrl && (
+        // the browser's own PDF viewer jumps to a page with #page=N
+        <iframe key={page} src={`${pdfUrl}#page=${page}`} className="h-[80vh] w-full rounded-md border" title="PDF" />
+      )}
+    </div>
+  );
+}

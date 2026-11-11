@@ -1,3 +1,8 @@
-export default function Page() {
-  return <h1 className="text-xl font-semibold">Nueva división</h1>;
+import { createClient } from "@/lib/supabase/server";
+import { NewRunForm } from "./new-run-form";
+
+export default async function NewPage() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("checklists").select("id,name,items").order("name");
+  return <NewRunForm checklists={data ?? []} />;
 }
