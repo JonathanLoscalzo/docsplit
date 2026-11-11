@@ -8,12 +8,17 @@ import { CredentialForm } from "./credential-form";
 export default async function CredentialsPage() {
   const supabase = await createClient();
   const { data } = await supabase.from("provider_credentials").select("id,provider,label,config").order("created_at");
+  const { data: setting } = await supabase.from("settings").select("value").eq("key", "default_pipeline").maybeSingle();
   return (
     <div className="space-y-6">
       <PageHeader
         title="Credenciales"
         description="Tus propias keys para los modelos. Se guardan cifradas y no se pueden volver a leer desde el navegador."
       />
+      <p className="text-sm text-muted-foreground">
+        Pipeline por defecto: <span className="font-mono text-foreground">{String(setting?.value ?? "—")}</span>
+        <span className="ml-1">(configuración del servidor, solo lectura)</span>
+      </p>
       <div className="rounded-lg border bg-card p-4"><CredentialForm /></div>
       <div className="overflow-hidden rounded-lg border bg-card">
       <Table>

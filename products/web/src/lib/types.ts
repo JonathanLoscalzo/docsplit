@@ -7,11 +7,12 @@ export type Run = {
   packet_id: string;
   checklist: Checklist;
   pipeline: string;
+  spec_digest: string | null;
   status: "queued" | "running" | "succeeded" | "failed";
   error: string | null;
   metadata: {
     stages: { name: string; use: string; skipped: boolean; status: string; metrics: Record<string, number> }[];
-    total: Record<string, number>;
+    total: { models?: string[]; tokens_in?: number; tokens_out?: number; cost_usd?: number; duration_s?: number; llm_calls?: number; pages?: number };
   } | null;
   output: {
     documents: { item_id: string; page_start: number; page_end: number }[];

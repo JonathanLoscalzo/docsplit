@@ -32,6 +32,7 @@ export function RunView({ initial, filename, pdfUrl }: { initial: Run; filename:
           <StatusBadge status={run.status} />
         </div>
         {run.error && <p className="text-sm text-destructive">{run.error}</p>}
+        <RunSummary run={run} />
         {(run.status === "queued" || run.status === "running") && <p className="text-sm text-muted-foreground">Procesando…</p>}
 
         {out && (
@@ -94,5 +95,30 @@ export function RunView({ initial, filename, pdfUrl }: { initial: Run; filename:
         <iframe key={page} src={`${pdfUrl}#page=${page}`} className="h-[80vh] w-full rounded-md border" title="PDF" />
       )}
     </div>
+  );
+}
+
+function RunSummary({ run }: { run: Run }) {
+  const t = run.metadata?.total;
+  const stat = (label: string, value: React.ReactNode) => (
+    <div key={label} className="space-y-0.5">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="text-sm font-medium">{value}</dd>
+    </div>
+  );
+  const models = t?.models?.length ? t.models.map((m) => m.replace(/^openrouter\//, "")).join(", ") : "—";
+  return (
+    <Card>
+      <CardContent>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+          {stat("Pipeline", <>{run.pipeline}{run.spec_digest && <span className="ml-1 font-mono text-xs text-muted-foreground">{run.spec_digest.slice(0, 7)}</span>}</>)}
+          {stat("Modelo", models)}
+          {stat("Fecha", new Date(run.created_at).toLocaleString("es-AR"))}
+          {stat("Tokens", t ? `${(t.tokens_in ?? 0).toLocaleString("es-AR")} entrada · ${(t.tokens_out ?? 0).toLocaleString("es-AR")} salida` : "—")}
+          {stat("Costo", run.cost != null ? `USD ${Number(run.cost).toLocaleString("es-AR", { maximumFractionDigits: Number(run.cost) < 0.01 ? 5 : 3 })}` : "—")}
+          {stat("Duración", run.duration_ms != null ? `${(run.duration_ms / 1000).toFixed(1)} s` : "—")}
+        </dl>
+      </CardContent>
+    </Card>
   );
 }
