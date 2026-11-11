@@ -44,6 +44,7 @@ jobs:
           cache-dependency-path: products/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm i18n:check   # es.json and en.json must have the same keys
       - run: pnpm build
 
   test:

@@ -1,21 +1,24 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
+import { describeError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { parseChecklist } from "@/lib/types";
 
 export async function saveChecklist(_: string | null, form: FormData): Promise<string | null> {
+  const t = await getTranslations("errors");
   try {
     const { items } = parseChecklist(String(form.get("items")));
     const name = String(form.get("name")).trim();
-    if (!name) return "Falta el nombre";
+    if (!name) return t("nameMissing");
     const supabase = await createClient();
     const { error } = await supabase.from("checklists").insert({ name, items });
     if (error) return error.message;
     revalidatePath("/checklists");
     return null;
   } catch (e) {
-    return e instanceof Error ? e.message : String(e);
+    return describeError(t, e);
   }
 }
 

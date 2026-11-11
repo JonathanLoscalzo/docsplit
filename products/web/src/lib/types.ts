@@ -25,18 +25,24 @@ export type Run = {
   created_at: string;
 };
 
-/** Accepts `[{id,name}]` or `{items:[...]}`; throws a readable message otherwise. */
+export class ChecklistError extends Error {
+  constructor(public code: "invalidJson" | "empty" | "badItem") {
+    super(code);
+  }
+}
+
+/** Accepts `[{id,name}]` or `{items:[...]}`; throws a ChecklistError (translated by the caller) otherwise. */
 export function parseChecklist(text: string): Checklist {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new Error("El checklist no es JSON válido");
+    throw new ChecklistError("invalidJson");
   }
   const items = Array.isArray(raw) ? raw : (raw as { items?: unknown })?.items;
-  if (!Array.isArray(items) || items.length === 0) throw new Error("El checklist necesita al menos un item");
+  if (!Array.isArray(items) || items.length === 0) throw new ChecklistError("empty");
   for (const it of items) {
-    if (typeof it?.id !== "string" || typeof it?.name !== "string") throw new Error("Cada item necesita id y name");
+    if (typeof it?.id !== "string" || typeof it?.name !== "string") throw new ChecklistError("badItem");
   }
   return { items };
 }

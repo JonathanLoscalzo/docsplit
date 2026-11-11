@@ -1,0 +1,149 @@
+{
+  "common": {
+    "signOut": "Sign out",
+    "delete": "Delete",
+    "retry": "Try again",
+    "none": "—"
+  },
+  "meta": {
+    "description": "docsplit admin"
+  },
+  "nav": {
+    "newRun": "New split",
+    "history": "History",
+    "checklists": "Checklists",
+    "credentials": "Credentials"
+  },
+  "login": {
+    "subtitle": "Super-admins only.",
+    "github": "Sign in with GitHub",
+    "error": "Could not sign in.",
+    "devOnly": "Local development only",
+    "email": "email",
+    "password": "password",
+    "enter": "Sign in"
+  },
+  "admin": {
+    "notAdmin": "{email} is not a super-admin."
+  },
+  "theme": {
+    "toggle": "Switch light/dark theme"
+  },
+  "locale": {
+    "label": "Language"
+  },
+  "loading": {
+    "label": "Loading"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "This screen could not be loaded. Check that the database is available and try again."
+  },
+  "status": {
+    "queued": "Queued",
+    "running": "Processing",
+    "succeeded": "Completed",
+    "failed": "Failed"
+  },
+  "newRun": {
+    "title": "New split",
+    "description": "Upload a PDF with several documents and a checklist. It detects where each one starts and ends.",
+    "pdf": "PDF",
+    "choosePdf": "Choose a PDF",
+    "upTo": "Up to 100 MB",
+    "checklist": "Checklist",
+    "writeNew": "Write a new one…",
+    "savedHint": "The saved checklist is used exactly as it is in the library.",
+    "saveAs": "Save to the library as… (optional)",
+    "modelAndCredential": "Model and credential",
+    "serverCredential": "Credential: the server's own",
+    "run": "Run",
+    "uploading": "Uploading…",
+    "pickPdf": "Choose a PDF"
+  },
+  "runs": {
+    "title": "History",
+    "description": "All runs, newest first.",
+    "date": "Date",
+    "file": "File",
+    "pipeline": "Pipeline",
+    "model": "Model",
+    "status": "Status",
+    "tokens": "Tokens",
+    "cost": "Cost",
+    "duration": "Duration",
+    "empty": "No runs yet"
+  },
+  "run": {
+    "processing": "Processing…",
+    "pipeline": "Pipeline",
+    "model": "Model",
+    "date": "Date",
+    "tokens": "Tokens",
+    "tokensValue": "{input} in · {output} out",
+    "cost": "Cost",
+    "duration": "Duration",
+    "checklistUsed": "Checklist used",
+    "documents": "Documents",
+    "document": "Document",
+    "pages": "Pages",
+    "unclassified": "Unclassified ({reason})",
+    "stages": "Stages · {pipeline}",
+    "stage": "Stage",
+    "state": "Status",
+    "stageTokens": "Tokens",
+    "seconds": "Sec.",
+    "skipped": "skipped",
+    "pdfTitle": "PDF"
+  },
+  "deleteFile": {
+    "button": "Delete file",
+    "deleting": "Deleting…",
+    "confirm": "Delete «{filename}»?\n\nThe PDF and every run made with it will be deleted. This cannot be undone."
+  },
+  "checklists": {
+    "title": "Checklists",
+    "description": "Templates of the documents expected inside a PDF.",
+    "name": "Name",
+    "items": "Items",
+    "namePlaceholder": "Name",
+    "save": "Save",
+    "empty": "No checklists yet. Create one above or save one from “New split”."
+  },
+  "credentials": {
+    "title": "Credentials",
+    "description": "Your own model keys. They are stored encrypted and can never be read back from the browser.",
+    "defaultPipeline": "Default pipeline:",
+    "readOnly": "(server setting, read-only)",
+    "name": "Name",
+    "provider": "Provider",
+    "model": "Model",
+    "labelPlaceholder": "Name (e.g. my OpenRouter)",
+    "modelPlaceholder": "LiteLLM model (e.g. openrouter/anthropic/claude-sonnet-4)",
+    "apiKey": "API key",
+    "advanced": "Bedrock / custom endpoint",
+    "awsKeyId": "AWS access key id",
+    "awsSecret": "AWS secret access key",
+    "awsRegion": "AWS region (us-east-1)",
+    "apiBase": "api_base (LiteLLM proxy, etc.)",
+    "save": "Save (encrypted on the server)",
+    "empty": "You haven't added any credential yet. Without one, the server's own is used."
+  },
+  "errors": {
+    "sessionExpired": "Session expired",
+    "engine": "Engine: {status} {detail}",
+    "checklistSave": "Could not save the checklist: {detail}",
+    "notAuthorized": "Not authorized",
+    "fileGone": "The file no longer exists",
+    "deletePdf": "Could not delete the PDF: {detail}",
+    "deleteRow": "Could not delete the record: {detail}",
+    "nameMissing": "The name is missing",
+    "modelMissing": "The model is missing (e.g. openrouter/anthropic/claude-sonnet-4)",
+    "keyMissing": "The API key is missing",
+    "checklist": {
+      "invalidJson": "The checklist is not valid JSON",
+      "empty": "The checklist needs at least one item",
+      "badItem": "Every item needs an id and a name"
+    }
+  }
+}

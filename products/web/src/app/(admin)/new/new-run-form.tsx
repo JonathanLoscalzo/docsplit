@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { startRun } from "./actions";
 type Saved = { id: string; name: string; items: unknown };
 
 export function NewRunForm({ checklists, credentials }: { checklists: Saved[]; credentials: { id: string; label: string }[] }) {
+  const t = useTranslations("newRun");
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState('[\n  {"id": "FORM_A", "name": "Formulario A"}\n]');
@@ -24,7 +26,7 @@ export function NewRunForm({ checklists, credentials }: { checklists: Saved[]; c
   const [pending, start] = useTransition();
 
   function submit() {
-    if (!file) return setError("Elegí un PDF");
+    if (!file) return setError(t("pickPdf"));
     setError(null);
     start(async () => {
       const supabase = createClient();
@@ -54,17 +56,17 @@ export function NewRunForm({ checklists, credentials }: { checklists: Saved[]; c
     <Card className="max-w-2xl">
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label>PDF</Label>
+          <Label>{t("pdf")}</Label>
           <label className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed p-8 text-center transition-colors hover:bg-accent/50">
             <Upload className="size-5 text-muted-foreground" />
-            <span className="text-sm font-medium">{file ? file.name : "Elegí un PDF"}</span>
+            <span className="text-sm font-medium">{file ? file.name : t("choosePdf")}</span>
             <span className="text-xs text-muted-foreground">
-              {file ? `${(file.size / 1048576).toFixed(1)} MB` : "Hasta 100 MB"}
+              {file ? `${(file.size / 1048576).toFixed(1)} MB` : t("upTo")}
             </span>
             <input type="file" accept="application/pdf" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           </label>
         </div>
-        <Label>Checklist</Label>
+        <Label>{t("checklist")}</Label>
         {checklists.length > 0 && (
           <select
             className="h-9 w-full rounded-md border bg-background px-2 text-sm"
@@ -75,7 +77,7 @@ export function NewRunForm({ checklists, credentials }: { checklists: Saved[]; c
               if (c) setText(JSON.stringify(c.items, null, 2));
             }}
           >
-            <option value="">Escribir uno nuevo…</option>
+            <option value="">{t("writeNew")}</option>
             {checklists.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         )}
@@ -89,17 +91,17 @@ export function NewRunForm({ checklists, credentials }: { checklists: Saved[]; c
           }}
         />
         {savedId ? (
-          <p className="text-xs text-muted-foreground">Se usa el checklist guardado tal cual está en la biblioteca.</p>
+          <p className="text-xs text-muted-foreground">{t("savedHint")}</p>
         ) : (
-          <Input value={saveAs} onChange={(e) => setSaveAs(e.target.value)} placeholder="Guardar en la biblioteca como… (opcional)" />
+          <Input value={saveAs} onChange={(e) => setSaveAs(e.target.value)} placeholder={t("saveAs")} />
         )}
-        <Label>Modelo y credencial</Label>
+        <Label>{t("modelAndCredential")}</Label>
         <select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={credential} onChange={(e) => setCredential(e.target.value)}>
-          <option value="">Credencial: la del servidor</option>
+          <option value="">{t("serverCredential")}</option>
           {credentials.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
         </select>
         {error && <p className="text-sm text-destructive">{error}</p>}
-        <Button onClick={submit} disabled={pending}>{pending ? "Subiendo…" : "Ejecutar"}</Button>
+        <Button onClick={submit} disabled={pending}>{pending ? t("uploading") : t("run")}</Button>
       </CardContent>
     </Card>
   );
