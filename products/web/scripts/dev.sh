@@ -19,5 +19,5 @@ set -a; . ./.env.local; set +a
 export SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL"
 
 trap 'kill 0' EXIT   # Ctrl+C stops the engine and Next (Supabase keeps running: pnpm db:stop)
-(cd ../.. && uv run docsplit-api --pipelines "${PIPELINES_DIR:-examples/pipelines}" --port 8000) &
+(cd ../.. && uv run docsplit-api --pipelines "${PIPELINES_DIR:-products/api/pipelines}" --port 8000) &
 pnpm dev -H 127.0.0.1 -p 3000
