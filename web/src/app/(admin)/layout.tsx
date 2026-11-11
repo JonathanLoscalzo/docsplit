@@ -26,7 +26,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/">) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-3">
         <p>{user.email} no es super-admin.</p>
-        <form action="/auth/signout" method="post"><Button variant="outline">Salir</Button></form>
+        <form action="/auth/signout" method="post"><Button type="submit" variant="outline">Salir</Button></form>
       </main>
     );
   }
@@ -51,7 +51,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/">) {
         </SidebarContent>
         <SidebarFooter className="gap-2 p-3 text-xs text-muted-foreground">
           <span className="truncate">{admin.email}</span>
-          <form action="/auth/signout" method="post"><Button variant="outline" size="sm" className="w-full">Salir</Button></form>
+          <form action="/auth/signout" method="post"><Button type="submit" variant="outline" size="sm" className="w-full">Salir</Button></form>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>

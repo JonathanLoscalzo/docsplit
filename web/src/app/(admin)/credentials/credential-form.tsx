@@ -25,7 +25,7 @@ export function CredentialForm() {
         </div>
       </details>
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <Button disabled={pending}>Guardar (se cifra en el servidor)</Button>
+      <Button type="submit" disabled={pending}>Guardar (se cifra en el servidor)</Button>
     </form>
   );
 }

@@ -42,14 +42,14 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
         <CardContent className="space-y-4">
           {error && <p className="text-sm text-destructive">No se pudo iniciar sesión.</p>}
           <form action={github}>
-            <Button className="w-full">Entrar con GitHub</Button>
+            <Button type="submit" className="w-full">Entrar con GitHub</Button>
           </form>
           {DEV && (
             <form action={password} className="space-y-2 border-t pt-4">
               <p className="text-xs text-muted-foreground">Solo desarrollo local</p>
               <Input name="email" type="email" placeholder="email" required />
               <Input name="password" type="password" placeholder="password" required />
-              <Button variant="outline" className="w-full">Entrar</Button>
+              <Button type="submit" variant="outline" className="w-full">Entrar</Button>
             </form>
           )}
         </CardContent>
