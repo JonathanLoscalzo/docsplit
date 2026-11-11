@@ -28,8 +28,9 @@ Ver [`products/web/README.md`](../products/web/README.md): `cd products/web && p
    ```
    `--allow-unauthenticated` is fine: `/v1/runs` checks the Supabase token and the `admins` table itself.
    `--no-cpu-throttling` matters: the split keeps running after the 202 response and Cloud Run would
-   otherwise starve it. Known ceiling: if the instance is recycled mid-run the row stays `running`; move
-   to a queue / Cloud Run Jobs when that hurts.
+   otherwise starve it. If the instance is recycled mid-run, the API marks that run `failed` ("Interrupted…") on shutdown, and a background
+   reaper fails any run still `queued`/`running` after `RUN_MAX_MINUTES` (default 90; checked every `RUN_REAP_INTERVAL_S`,
+   default 300). Move to a queue + worker when you need runs to survive restarts instead of being retried by hand.
 3. **Web** (Vercel Hobby, or Cloudflare Pages): root directory `web`, env: `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `SUPABASE_SERVICE_KEY`,
    `CREDENTIALS_KEY` (same as the engine), `ENGINE_URL` (the Cloud Run URL).

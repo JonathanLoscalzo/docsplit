@@ -181,3 +181,47 @@ async def test_exactly_one_checklist_source(registry: Registry, fake: FakeSupaba
     async with client(registry, fake) as http:
         r = await http.post("/v1/runs", json={"packet_id": "pk1", **extra}, headers=AUTH)
     assert r.status_code == 422 and not fake.runs
+
+
+# ---- reaper: runs that never finished -------------------------------------------------------------------------
+
+
+def _db(handler) -> Supabase:  # type: ignore[no-untyped-def]
+    return Supabase("http://supabase", "service-key", transport=httpx.MockTransport(handler))
+
+
+async def test_reaper_fails_old_unfinished_runs_and_only_those() -> None:
+    from datetime import UTC, datetime, timedelta
+
+    seen: dict[str, Any] = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen["params"] = dict(req.url.params)
+        seen["body"] = json.loads(req.content)
+        return httpx.Response(200, json=[{"id": "r1"}, {"id": "r2"}])
+
+    n = await _db(handler).reap_stuck(timedelta(minutes=90))
+    assert n == 2
+    assert seen["params"]["status"] == "in.(queued,running)"  # never touches succeeded/failed runs
+    cutoff = datetime.fromisoformat(seen["params"]["created_at"].removeprefix("lt."))
+    assert abs((datetime.now(UTC) - timedelta(minutes=90)) - cutoff) < timedelta(seconds=5)
+    assert seen["body"]["status"] == "failed" and "Interrupted" in seen["body"]["error"]
+    assert "90 min" in seen["body"]["error"] and seen["body"]["finished_at"]
+
+
+async def test_reaper_loop_survives_a_failing_pass() -> None:
+    import asyncio
+    from datetime import timedelta
+
+    from docsplit_api.runs import reap_forever
+
+    calls = {"n": 0}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        return httpx.Response(500) if calls["n"] == 1 else httpx.Response(200, json=[])
+
+    task = asyncio.create_task(reap_forever(_db(handler), max_age=timedelta(minutes=1), interval_s=0.01))
+    await asyncio.sleep(0.2)
+    task.cancel()
+    assert calls["n"] >= 2  # the 500 did not end the loop
