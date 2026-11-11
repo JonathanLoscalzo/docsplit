@@ -1,0 +1,12 @@
+# Default pipeline for the web client: text layer + a text LLM through LiteLLM.
+# The model and API key come from the user's credential (Credenciales screen), per run.
+# No OCR: scanned (image-only) packets need the OCR plugin image — see docs/web-deploy.md.
+name: web_default
+version: 1
+stages:
+  - extract: {use: pdfium}
+  - detect:
+      use: chunked
+      chunk_size: 40
+      inner: {use: ocr_llm, llm: {use: litellm}}
+  - validate: {use: coverage}
