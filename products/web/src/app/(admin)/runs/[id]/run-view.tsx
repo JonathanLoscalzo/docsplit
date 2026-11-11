@@ -39,18 +39,18 @@ export function RunView({ initial, filename, pdfUrl }: { initial: Run; filename:
             <CardHeader><CardTitle>Documentos</CardTitle></CardHeader>
             <CardContent>
               <Table>
-                <TableHeader><TableRow><TableHead>Documento</TableHead><TableHead>Páginas</TableHead></TableRow></TableHeader>
+                <TableHeader><TableRow><TableHead>Documento</TableHead><TableHead className="w-24 text-right">Páginas</TableHead></TableRow></TableHeader>
                 <TableBody>
                   {out.documents.map((d, i) => (
                     <TableRow key={i} className="cursor-pointer" onClick={() => setPage(d.page_start)}>
-                      <TableCell>{names[d.item_id] ?? d.item_id}</TableCell>
-                      <TableCell>{d.page_start}–{d.page_end}</TableCell>
+                      <TableCell className="whitespace-normal">{names[d.item_id] ?? d.item_id}</TableCell>
+                      <TableCell className="text-right tabular-nums">{d.page_start}–{d.page_end}</TableCell>
                     </TableRow>
                   ))}
                   {out.unmatched.map((u, i) => (
                     <TableRow key={`u${i}`} className="text-muted-foreground" onClick={() => setPage(u.page_start)}>
-                      <TableCell>Sin clasificar ({u.reason})</TableCell>
-                      <TableCell>{u.page_start}–{u.page_end}</TableCell>
+                      <TableCell className="whitespace-normal">Sin clasificar ({u.reason})</TableCell>
+                      <TableCell className="text-right tabular-nums">{u.page_start}–{u.page_end}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
