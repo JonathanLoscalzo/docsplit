@@ -3,7 +3,8 @@
     "signOut": "Sign out",
     "delete": "Delete",
     "retry": "Try again",
-    "none": "—"
+    "none": "—",
+    "edit": "Edit"
   },
   "meta": {
     "description": "docsplit admin"
@@ -125,7 +126,10 @@
     "items": "Items",
     "namePlaceholder": "Name",
     "save": "Save",
-    "empty": "No checklists yet. Create one above or save one from “New split”."
+    "empty": "No checklists yet. Create one above or save one from “New split”.",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel",
+    "itemsHint": "Each item also accepts aliases (list of strings), max_pages (number) and required (true/false). Past runs keep their own copy of the checklist."
   },
   "credentials": {
     "title": "Credentials",

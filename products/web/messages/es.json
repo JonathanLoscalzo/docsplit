@@ -3,7 +3,8 @@
     "signOut": "Salir",
     "delete": "Borrar",
     "retry": "Reintentar",
-    "none": "—"
+    "none": "—",
+    "edit": "Editar"
   },
   "meta": {
     "description": "Admin de docsplit"
@@ -125,7 +126,10 @@
     "items": "Items",
     "namePlaceholder": "Nombre",
     "save": "Guardar",
-    "empty": "Todavía no hay checklists. Creá uno arriba o guardá uno desde «Nueva división»."
+    "empty": "Todavía no hay checklists. Creá uno arriba o guardá uno desde «Nueva división».",
+    "saveChanges": "Guardar cambios",
+    "cancel": "Cancelar",
+    "itemsHint": "Cada item admite también aliases (lista de textos), max_pages (número) y required (true/false). Las corridas ya hechas conservan su copia del checklist."
   },
   "credentials": {
     "title": "Credenciales",
