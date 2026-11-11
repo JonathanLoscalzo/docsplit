@@ -7,7 +7,7 @@ COPY plugins ./plugins
 COPY products/api ./products/api
 RUN uv sync --frozen --no-dev --no-editable --package docsplit-api
 
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
 COPY products/api/pipelines ./pipelines
