@@ -1,1 +1,41 @@
 # Changelog
+
+## [0.2.0](https://github.com/JonathanLoscalzo/docsplit/compare/v0.1.0...v0.2.0) (2026-11-11)
+
+
+### Features
+
+* add examples and helper scripts ([7aa4081](https://github.com/JonathanLoscalzo/docsplit/commit/7aa4081e167a1a580898c31abec1f624e9d98747))
+* **api:** /v1/runs for the web client (web 2/6) ([79c2af4](https://github.com/JonathanLoscalzo/docsplit/commit/79c2af44ea4c8a961b70cb1b3a36d5cf1b3bcdc2))
+* **api:** POST /v1/runs — Supabase-authenticated runs for the web client ([e01353e](https://github.com/JonathanLoscalzo/docsplit/commit/e01353e38eb1ed0b5c81745b70a71fa780c30377))
+* bring-your-own model credentials (LiteLLM adapter, AES-GCM secrets, credentials screen) ([0d45a5b](https://github.com/JonathanLoscalzo/docsplit/commit/0d45a5b0a35316f7a911f284af97ff1f9de30791))
+* **clients:** add service layer and CLI, HTTP and MCP clients ([097f6d6](https://github.com/JonathanLoscalzo/docsplit/commit/097f6d60fc9fd9741d57e2a0a4005d690b77711f))
+* **core:** add contracts, metrics, context and registry ([84b631d](https://github.com/JonathanLoscalzo/docsplit/commit/84b631da69a2265ecb8cee03dcdb115867eb48f1))
+* **deploy:** Cloud Run image, default pipeline, guide (web 6/6) ([8133267](https://github.com/JonathanLoscalzo/docsplit/commit/8133267e4e327f0bff6c63fa212acc7b60e7fc93))
+* **deploy:** engine image for Cloud Run, web_default pipeline, deployment guide ([0b9eea2](https://github.com/JonathanLoscalzo/docsplit/commit/0b9eea2e1b64384f464b79a5a5d9bf781437abda))
+* **harness:** add datasets, scoring and paired comparison ([039a1b7](https://github.com/JonathanLoscalzo/docsplit/commit/039a1b7ceb2487913c91eeeb6ebd4b5de15a4edc))
+* OpenTelemetry tracing (memory/otlp/console), docs and Strands span nesting ([b0c968c](https://github.com/JonathanLoscalzo/docsplit/commit/b0c968c68869026bdcac5656ee160b0e6ea4a927))
+* per-user model credentials + LiteLLM adapter (web 3/6) ([7476e5e](https://github.com/JonathanLoscalzo/docsplit/commit/7476e5e5da3457767490c6c6889064543a510bca))
+* **pipeline:** add YAML pipelines, conditions, runner and run records ([d4294d5](https://github.com/JonathanLoscalzo/docsplit/commit/d4294d553a03d239168a503a38f389957515a40a))
+* **stages:** add optimize, extract, detect and validate stages ([cafb5b4](https://github.com/JonathanLoscalzo/docsplit/commit/cafb5b40574f89e574b8ef98b187c550e50046a7))
+* **strands:** add Strands multimodal and OCR+text strategies ([6035f3b](https://github.com/JonathanLoscalzo/docsplit/commit/6035f3befee32b49cf0967068d28b4859fb92106))
+* **web:** new split, run history/detail with realtime + PDF viewer, checklists ([2146bd4](https://github.com/JonathanLoscalzo/docsplit/commit/2146bd4f387a2fe4c2b67dd35597363c83a57193))
+* **web:** Next.js app shell — GitHub login, super-admin gate, sidebar layout ([cc21122](https://github.com/JonathanLoscalzo/docsplit/commit/cc21122c62b340523b1ff758d82e0c8ae505f7c3))
+* **web:** Next.js shell with GitHub OAuth and super-admin gate (web 4/6) ([3045ae0](https://github.com/JonathanLoscalzo/docsplit/commit/3045ae014221fe53c4e3b5f1e72ec1554875403f))
+* **web:** split, history and checklist screens (web 5/6) ([d98b91f](https://github.com/JonathanLoscalzo/docsplit/commit/d98b91f10e45a695fd3a8a7385675cde7207e867))
+* **web:** supabase schema, RLS and storage (web 1/6) ([0d66aff](https://github.com/JonathanLoscalzo/docsplit/commit/0d66aff9d0fd8f47101ef1fdbc7205a61a6258b5))
+* **web:** supabase schema, RLS, private packets bucket, admins ([a896f7a](https://github.com/JonathanLoscalzo/docsplit/commit/a896f7ab3c13bf2bb1f960ca98b6eee9e9846e48))
+
+
+### Bug Fixes
+
+* **web:** allow http local redirect URLs for OAuth callback ([cc5e075](https://github.com/JonathanLoscalzo/docsplit/commit/cc5e07536e4ebc39d659ef49494fbe11f139df62))
+
+
+### Documentation
+
+* add deployment guide for multiple client profiles and queue consumers ([626fb11](https://github.com/JonathanLoscalzo/docsplit/commit/626fb11c9955c3e76292b3c1a2511542dc6b11d4))
+* add plugin discovery guide ([d9574e0](https://github.com/JonathanLoscalzo/docsplit/commit/d9574e0c7703305d39ebd46ce63a415bf432d784))
+* add README and documentation guide ([3f041c2](https://github.com/JonathanLoscalzo/docsplit/commit/3f041c2e3179a3ee7c2da5232cd072aba158ddba))
+
+## Changelog
