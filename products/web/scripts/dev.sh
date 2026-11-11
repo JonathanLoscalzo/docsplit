@@ -4,6 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# GitHub OAuth id/secret for the local Auth live in supabase/.env (gitignored); export them or Auth gets "env(...)" literally.
+if [ -f ../supabase/.env ]; then set -a; . ../supabase/.env; set +a; fi
+
 SB="npx --yes supabase@latest --workdir .."
 $SB start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit >/dev/null
 
