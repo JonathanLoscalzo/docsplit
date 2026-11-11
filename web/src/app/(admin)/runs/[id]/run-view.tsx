@@ -28,7 +28,7 @@ export function RunView({ initial, filename, pdfUrl }: { initial: Run; filename:
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="space-y-4">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold">{filename}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{filename}</h1>
           <StatusBadge status={run.status} />
         </div>
         {run.error && <p className="text-sm text-destructive">{run.error}</p>}

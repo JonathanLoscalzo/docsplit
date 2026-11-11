@@ -3,8 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Upload } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
 import { startRun } from "./actions";
@@ -42,9 +43,19 @@ export function NewRunForm({ checklists, credentials }: { checklists: Saved[]; c
 
   return (
     <Card className="max-w-2xl">
-      <CardHeader><CardTitle>Nueva división</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        <Input type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        <div className="space-y-2">
+          <Label>PDF</Label>
+          <label className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed p-8 text-center transition-colors hover:bg-accent/50">
+            <Upload className="size-5 text-muted-foreground" />
+            <span className="text-sm font-medium">{file ? file.name : "Elegí un PDF"}</span>
+            <span className="text-xs text-muted-foreground">
+              {file ? `${(file.size / 1048576).toFixed(1)} MB` : "Hasta 100 MB"}
+            </span>
+            <input type="file" accept="application/pdf" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          </label>
+        </div>
+        <Label>Checklist</Label>
         {checklists.length > 0 && (
           <select
             className="h-9 w-full rounded-md border bg-background px-2 text-sm"
@@ -59,6 +70,7 @@ export function NewRunForm({ checklists, credentials }: { checklists: Saved[]; c
           </select>
         )}
         <Textarea rows={8} className="font-mono text-xs" value={text} onChange={(e) => setText(e.target.value)} />
+        <Label>Modelo y credencial</Label>
         <select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={credential} onChange={(e) => setCredential(e.target.value)}>
           <option value="">Credencial: la del servidor</option>
           {credentials.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}

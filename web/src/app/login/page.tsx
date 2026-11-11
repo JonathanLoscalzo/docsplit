@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Scissors } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/server";
@@ -35,8 +36,11 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
       <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>docsplit</CardTitle>
+        <CardHeader className="items-center text-center">
+          <span className="mb-2 flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Scissors className="size-5" />
+          </span>
+          <CardTitle className="text-xl">docsplit</CardTitle>
           <CardDescription>Acceso solo para super-admins.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
