@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.1](https://github.com/JonathanLoscalzo/docsplit/compare/v0.6.0...v0.6.1) (2026-11-11)
+
+
+### Bug Fixes
+
+* **web:** load supabase/.env before starting the local stack ([#60](https://github.com/JonathanLoscalzo/docsplit/issues/60)) ([55b61e0](https://github.com/JonathanLoscalzo/docsplit/commit/55b61e089c405eeea42a783716509369add2f4fb))
+* **web:** local dev serves the product pipelines (web_default) ([#59](https://github.com/JonathanLoscalzo/docsplit/issues/59)) ([59ceb61](https://github.com/JonathanLoscalzo/docsplit/commit/59ceb615125079acd591e3e7cc77860e7d6a1c8f))
+
 ## [0.6.0](https://github.com/JonathanLoscalzo/docsplit/compare/v0.5.0...v0.6.0) (2026-11-11)
 
 
