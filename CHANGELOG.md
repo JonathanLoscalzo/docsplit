@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/JonathanLoscalzo/docsplit/compare/v0.3.0...v0.4.0) (2026-11-11)
+
+
+### Features
+
+* **web:** show what each run used — pipeline, model, tokens, cost, duration; default pipeline read-only ([#45](https://github.com/JonathanLoscalzo/docsplit/issues/45)) ([74d29c1](https://github.com/JonathanLoscalzo/docsplit/commit/74d29c16d43e980dab30697575b698b8272bb651))
+
+
+### Bug Fixes
+
+* **web:** show page ranges in the run's document table (long names pushed the column out) ([#40](https://github.com/JonathanLoscalzo/docsplit/issues/40)) ([33908c4](https://github.com/JonathanLoscalzo/docsplit/commit/33908c4688868978fcd1a934fc90fa066a64a675))
+
 ## [0.3.0](https://github.com/JonathanLoscalzo/docsplit/compare/v0.2.0...v0.3.0) (2026-11-11)
 
 
