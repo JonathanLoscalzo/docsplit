@@ -1,3 +1,30 @@
-export default function Page() {
-  return <h1 className="text-xl font-semibold">Checklists</h1>;
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { createClient } from "@/lib/supabase/server";
+import { deleteChecklist } from "./actions";
+import { ChecklistForm } from "./checklist-form";
+
+export default async function ChecklistsPage() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("checklists").select("id,name,items").order("name");
+  return (
+    <div className="space-y-6">
+      <h1 className="text-xl font-semibold">Checklists</h1>
+      <ChecklistForm />
+      <Table>
+        <TableHeader><TableRow><TableHead>Nombre</TableHead><TableHead>Items</TableHead><TableHead /></TableRow></TableHeader>
+        <TableBody>
+          {(data ?? []).map((c) => (
+            <TableRow key={c.id}>
+              <TableCell>{c.name}</TableCell>
+              <TableCell>{(c.items as { id: string }[]).map((i) => i.id).join(", ")}</TableCell>
+              <TableCell className="text-right">
+                <form action={deleteChecklist}><input type="hidden" name="id" value={c.id} /><Button variant="ghost" size="sm">Borrar</Button></form>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
 }

@@ -1,0 +1,41 @@
+// Mirrors docsplit's RunResult/SplitResult as stored in the `runs` table.
+export type Item = { id: string; name: string };
+export type Checklist = { items: Item[] };
+
+export type Run = {
+  id: string;
+  packet_id: string;
+  checklist: Checklist;
+  pipeline: string;
+  status: "queued" | "running" | "succeeded" | "failed";
+  error: string | null;
+  metadata: {
+    stages: { name: string; use: string; skipped: boolean; status: string; metrics: Record<string, number> }[];
+    total: Record<string, number>;
+  } | null;
+  output: {
+    documents: { item_id: string; page_start: number; page_end: number }[];
+    unmatched: { page_start: number; page_end: number; reason: string }[];
+    violations: string[];
+  } | null;
+  tokens: number | null;
+  cost: number | null;
+  duration_ms: number | null;
+  created_at: string;
+};
+
+/** Accepts `[{id,name}]` or `{items:[...]}`; throws a readable message otherwise. */
+export function parseChecklist(text: string): Checklist {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error("El checklist no es JSON válido");
+  }
+  const items = Array.isArray(raw) ? raw : (raw as { items?: unknown })?.items;
+  if (!Array.isArray(items) || items.length === 0) throw new Error("El checklist necesita al menos un item");
+  for (const it of items) {
+    if (typeof it?.id !== "string" || typeof it?.name !== "string") throw new Error("Cada item necesita id y name");
+  }
+  return { items };
+}
