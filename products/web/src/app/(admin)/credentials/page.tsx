@@ -34,6 +34,7 @@ export default async function CredentialsPage() {
               </TableCell>
             </TableRow>
           ))}
+          {!data?.length && <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">Todavía no cargaste ninguna credencial. Sin una, se usa la del servidor.</TableCell></TableRow>}
         </TableBody>
       </Table>
       </div>

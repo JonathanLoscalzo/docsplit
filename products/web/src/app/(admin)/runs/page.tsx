@@ -21,7 +21,7 @@ export default async function RunsPage() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Fecha</TableHead><TableHead>Archivo</TableHead><TableHead>Pipeline</TableHead><TableHead>Modelo</TableHead>
+            <TableHead>Fecha</TableHead><TableHead>Archivo</TableHead><TableHead className="hidden 2xl:table-cell">Pipeline</TableHead><TableHead>Modelo</TableHead>
             <TableHead>Estado</TableHead><TableHead className="text-right">Tokens</TableHead>
             <TableHead className="text-right">Costo</TableHead><TableHead className="text-right">Duración</TableHead>
           </TableRow>
@@ -30,8 +30,8 @@ export default async function RunsPage() {
           {(data ?? []).map((r) => (
             <TableRow key={r.id}>
               <TableCell><Link className="underline" href={`/runs/${r.id}`}>{new Date(r.created_at).toLocaleString("es-AR")}</Link></TableCell>
-              <TableCell>{r.packets?.filename}</TableCell>
-              <TableCell>{r.pipeline}</TableCell>
+              <TableCell className="max-w-72 truncate" title={r.packets?.filename}>{r.packets?.filename}</TableCell>
+              <TableCell className="hidden 2xl:table-cell">{r.pipeline}</TableCell>
               <TableCell className="text-muted-foreground">{r.models?.length ? r.models.map((m) => m.replace(/^openrouter\//, "")).join(", ") : "—"}</TableCell>
               <TableCell><StatusBadge status={r.status} /></TableCell>
               <TableCell className="text-right">{r.tokens ?? "—"}</TableCell>
