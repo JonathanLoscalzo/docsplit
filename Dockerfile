@@ -7,7 +7,7 @@ COPY plugins ./plugins
 COPY products ./products
 RUN uv sync --frozen --no-dev --no-editable --extra api --extra pdf --package docsplit
 
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
 COPY examples ./examples
