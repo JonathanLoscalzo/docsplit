@@ -67,6 +67,16 @@ En desarrollo la pantalla de login también tiene un formulario email/password, 
      -c "update settings set value='\"web_default\"' where key='default_pipeline'"
    ```
 
+### Idiomas
+
+La UI está en español (por defecto) e inglés, con [`next-intl`](https://next-intl.dev) y **sin prefijo en la URL**: el idioma se guarda en la cookie `locale` y se cambia con el selector `ES/EN` del header (y del login).
+
+- Los textos están en `messages/es.json` y `messages/en.json`. En el código se usan con `useTranslations("namespace")` (componentes de cliente) o `await getTranslations("namespace")` (servidor y server actions). No dejes texto suelto en los componentes.
+- `pnpm i18n:check` falla si los dos archivos no tienen exactamente las mismas claves (también corre en el CI).
+- Fechas y números salen con el formato del idioma (`useFormatter` / `getFormatter`).
+- Para sumar un idioma: agregá `messages/<xx>.json` y el código en `src/i18n/locales.ts`.
+- Alcance: solo la interfaz. Los mensajes de error que vienen del motor Python y los nombres que carga el usuario (checklists, items) no se traducen.
+
 ### Problemas comunes
 
 - **Un botón de un formulario no hace nada**: el `Button` de shadcn es `type="button"` por defecto; dentro de un `<form>` hay que poner `type="submit"`.

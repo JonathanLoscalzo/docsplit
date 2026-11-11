@@ -1,7 +1,9 @@
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Scissors } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,27 +35,29 @@ async function password(form: FormData) {
 
 export default async function Login({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
+  const t = await getTranslations("login");
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
+    <main className="relative flex min-h-screen items-center justify-center p-4">
+      <div className="absolute right-4 top-4"><LocaleSwitcher /></div>
       <Card className="w-full max-w-sm">
         <CardHeader className="items-center text-center">
           <span className="mb-2 flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Scissors className="size-5" />
           </span>
           <CardTitle className="text-xl">docsplit</CardTitle>
-          <CardDescription>Acceso solo para super-admins.</CardDescription>
+          <CardDescription>{t("subtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {error && <p className="text-sm text-destructive">No se pudo iniciar sesión.</p>}
+          {error && <p className="text-sm text-destructive">{t("error")}</p>}
           <form action={github}>
-            <Button type="submit" className="w-full">Entrar con GitHub</Button>
+            <Button type="submit" className="w-full">{t("github")}</Button>
           </form>
           {DEV && (
             <form action={password} className="space-y-2 border-t pt-4">
-              <p className="text-xs text-muted-foreground">Solo desarrollo local</p>
-              <Input name="email" type="email" placeholder="email" required />
-              <Input name="password" type="password" placeholder="password" required />
-              <Button type="submit" variant="outline" className="w-full">Entrar</Button>
+              <p className="text-xs text-muted-foreground">{t("devOnly")}</p>
+              <Input name="email" type="email" placeholder={t("email")} required />
+              <Input name="password" type="password" placeholder={t("password")} required />
+              <Button type="submit" variant="outline" className="w-full">{t("enter")}</Button>
             </form>
           )}
         </CardContent>

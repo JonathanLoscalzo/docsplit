@@ -1,0 +1,149 @@
+{
+  "common": {
+    "signOut": "Salir",
+    "delete": "Borrar",
+    "retry": "Reintentar",
+    "none": "—"
+  },
+  "meta": {
+    "description": "Admin de docsplit"
+  },
+  "nav": {
+    "newRun": "Nueva división",
+    "history": "Historial",
+    "checklists": "Checklists",
+    "credentials": "Credenciales"
+  },
+  "login": {
+    "subtitle": "Acceso solo para super-admins.",
+    "github": "Entrar con GitHub",
+    "error": "No se pudo iniciar sesión.",
+    "devOnly": "Solo desarrollo local",
+    "email": "email",
+    "password": "contraseña",
+    "enter": "Entrar"
+  },
+  "admin": {
+    "notAdmin": "{email} no es super-admin."
+  },
+  "theme": {
+    "toggle": "Cambiar tema claro/oscuro"
+  },
+  "locale": {
+    "label": "Idioma"
+  },
+  "loading": {
+    "label": "Cargando"
+  },
+  "error": {
+    "title": "Algo salió mal",
+    "body": "No se pudo cargar esta pantalla. Revisá que la base de datos esté disponible y probá de nuevo."
+  },
+  "status": {
+    "queued": "En cola",
+    "running": "Procesando",
+    "succeeded": "Completada",
+    "failed": "Falló"
+  },
+  "newRun": {
+    "title": "Nueva división",
+    "description": "Subí un PDF con varios documentos y un checklist. Se detecta dónde empieza y termina cada uno.",
+    "pdf": "PDF",
+    "choosePdf": "Elegí un PDF",
+    "upTo": "Hasta 100 MB",
+    "checklist": "Checklist",
+    "writeNew": "Escribir uno nuevo…",
+    "savedHint": "Se usa el checklist guardado tal cual está en la biblioteca.",
+    "saveAs": "Guardar en la biblioteca como… (opcional)",
+    "modelAndCredential": "Modelo y credencial",
+    "serverCredential": "Credencial: la del servidor",
+    "run": "Ejecutar",
+    "uploading": "Subiendo…",
+    "pickPdf": "Elegí un PDF"
+  },
+  "runs": {
+    "title": "Historial",
+    "description": "Todas las corridas, de la más reciente a la más antigua.",
+    "date": "Fecha",
+    "file": "Archivo",
+    "pipeline": "Pipeline",
+    "model": "Modelo",
+    "status": "Estado",
+    "tokens": "Tokens",
+    "cost": "Costo",
+    "duration": "Duración",
+    "empty": "Todavía no hay corridas"
+  },
+  "run": {
+    "processing": "Procesando…",
+    "pipeline": "Pipeline",
+    "model": "Modelo",
+    "date": "Fecha",
+    "tokens": "Tokens",
+    "tokensValue": "{input} entrada · {output} salida",
+    "cost": "Costo",
+    "duration": "Duración",
+    "checklistUsed": "Checklist usado",
+    "documents": "Documentos",
+    "document": "Documento",
+    "pages": "Páginas",
+    "unclassified": "Sin clasificar ({reason})",
+    "stages": "Etapas · {pipeline}",
+    "stage": "Etapa",
+    "state": "Estado",
+    "stageTokens": "Tokens",
+    "seconds": "Seg.",
+    "skipped": "omitida",
+    "pdfTitle": "PDF"
+  },
+  "deleteFile": {
+    "button": "Eliminar archivo",
+    "deleting": "Eliminando…",
+    "confirm": "¿Eliminar «{filename}»?\n\nSe borra el PDF y todas las corridas hechas con él. No se puede deshacer."
+  },
+  "checklists": {
+    "title": "Checklists",
+    "description": "Plantillas de los documentos que se esperan encontrar en un PDF.",
+    "name": "Nombre",
+    "items": "Items",
+    "namePlaceholder": "Nombre",
+    "save": "Guardar",
+    "empty": "Todavía no hay checklists. Creá uno arriba o guardá uno desde «Nueva división»."
+  },
+  "credentials": {
+    "title": "Credenciales",
+    "description": "Tus propias keys para los modelos. Se guardan cifradas y no se pueden volver a leer desde el navegador.",
+    "defaultPipeline": "Pipeline por defecto:",
+    "readOnly": "(configuración del servidor, solo lectura)",
+    "name": "Nombre",
+    "provider": "Proveedor",
+    "model": "Modelo",
+    "labelPlaceholder": "Nombre (ej. mi OpenRouter)",
+    "modelPlaceholder": "Modelo LiteLLM (ej. openrouter/anthropic/claude-sonnet-4)",
+    "apiKey": "API key",
+    "advanced": "Bedrock / endpoint propio",
+    "awsKeyId": "AWS access key id",
+    "awsSecret": "AWS secret access key",
+    "awsRegion": "AWS region (us-east-1)",
+    "apiBase": "api_base (LiteLLM proxy, etc.)",
+    "save": "Guardar (se cifra en el servidor)",
+    "empty": "Todavía no cargaste ninguna credencial. Sin una, se usa la del servidor."
+  },
+  "errors": {
+    "sessionExpired": "Sesión expirada",
+    "engine": "Motor: {status} {detail}",
+    "checklistSave": "No se pudo guardar el checklist: {detail}",
+    "notAuthorized": "No autorizado",
+    "fileGone": "El archivo ya no existe",
+    "deletePdf": "No se pudo borrar el PDF: {detail}",
+    "deleteRow": "No se pudo borrar el registro: {detail}",
+    "nameMissing": "Falta el nombre",
+    "modelMissing": "Falta el modelo (ej. openrouter/anthropic/claude-sonnet-4)",
+    "keyMissing": "Falta la API key",
+    "checklist": {
+      "invalidJson": "El checklist no es JSON válido",
+      "empty": "El checklist necesita al menos un item",
+      "badItem": "Cada item necesita id y name"
+    }
+  }
+}
