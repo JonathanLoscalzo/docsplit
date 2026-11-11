@@ -6,6 +6,8 @@ insert into auth.users (id, email, aud, role) values
 insert into admins (email) values ('rls-admin@test.local');
 insert into packets (owner, storage_path, filename) values
   ('00000000-0000-0000-0000-0000000000a1', 'a1/p.pdf', 'p.pdf');
+insert into runs (id, owner, packet_id, checklist, pipeline) values
+  ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', (select id from packets where storage_path = 'a1/p.pdf'), '[]', 'x');
 insert into storage.objects (bucket_id, name, owner_id) values ('packets', 'a1/p.pdf', '00000000-0000-0000-0000-0000000000a1');
 insert into provider_credentials (owner, provider, label, secret_enc) values
   ('00000000-0000-0000-0000-0000000000a1', 'openrouter', 'k', 'SECRET');
@@ -45,6 +47,22 @@ do $$ declare n int; begin
   delete from storage.objects where bucket_id = 'packets' and name = 'a1/p.pdf';
   get diagnostics n = row_count;
   assert n = 1, 'admin could not delete the PDF';
+end $$;
+
+-- revisions: admin appends and reads, cannot edit or delete; a non-admin cannot even insert
+do $$ begin
+  insert into run_revisions (run_id, status, documents) values ('00000000-0000-0000-0000-0000000000c1', 'edited', '[]');
+  assert (select count(*) from run_revisions) = 1, 'admin should read its revision';
+  begin update run_revisions set status = 'approved'; assert false, 'revision updated';
+  exception when insufficient_privilege then null; end;
+  begin delete from run_revisions; assert false, 'revision deleted';
+  exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b2","email":"rls-rando@test.local","role":"authenticated"}', true);
+do $$ begin
+  assert (select count(*) from run_revisions) = 0, 'non-admin reads revisions';
+  begin insert into run_revisions (run_id, status, documents) values ('00000000-0000-0000-0000-0000000000c1', 'edited', '[]'); assert false, 'non-admin inserted';
+  exception when insufficient_privilege then null; end;
 end $$;
 rollback;
 select 'RLS OK';

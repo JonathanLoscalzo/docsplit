@@ -7,12 +7,15 @@ import { DeleteFileButton } from "./delete-file-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createClient } from "@/lib/supabase/client";
-import type { Run } from "@/lib/types";
+import type { Revision, Run } from "@/lib/types";
+import { Review } from "./review";
 
-export function RunView({ initial, filename, pdfUrl }: { initial: Run; filename: string; pdfUrl: string | null }) {
+export function RunView({ initial, filename, pdfUrl, initialRevision }: { initial: Run; filename: string; pdfUrl: string | null; initialRevision: Revision | null }) {
   const t = useTranslations("run");
   const [run, setRun] = useState(initial);
   const [page, setPage] = useState(1);
+  const [revision, setRevision] = useState(initialRevision);
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
@@ -26,6 +29,7 @@ export function RunView({ initial, filename, pdfUrl }: { initial: Run; filename:
 
   const names = Object.fromEntries(run.checklist.items.map((i) => [i.id, i.name]));
   const out = run.output;
+  const docs = revision?.documents ?? out?.documents ?? []; // the saved revision wins over what the engine produced
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -43,11 +47,12 @@ export function RunView({ initial, filename, pdfUrl }: { initial: Run; filename:
         {out && (
           <Card>
             <CardHeader><CardTitle>{t("documents")}</CardTitle></CardHeader>
-            <CardContent>
-              <Table>
+            <CardContent className="space-y-4">
+              <Review runId={run.id} items={run.checklist.items} docs={docs} revision={revision} onSaved={setRevision} onEditing={setEditing} />
+              {!editing && <Table>
                 <TableHeader><TableRow><TableHead>{t("document")}</TableHead><TableHead className="w-24 text-right">{t("pages")}</TableHead></TableRow></TableHeader>
                 <TableBody>
-                  {out.documents.map((d, i) => (
+                  {docs.map((d, i) => (
                     <TableRow key={i} className="cursor-pointer" onClick={() => setPage(d.page_start)}>
                       <TableCell className="whitespace-normal">{names[d.item_id] ?? d.item_id}</TableCell>
                       <TableCell className="text-right tabular-nums">{d.page_start}–{d.page_end}</TableCell>
@@ -60,7 +65,7 @@ export function RunView({ initial, filename, pdfUrl }: { initial: Run; filename:
                     </TableRow>
                   ))}
                 </TableBody>
-              </Table>
+              </Table>}
               {out.violations.length > 0 && (
                 <ul className="mt-3 list-disc pl-5 text-sm text-destructive">
                   {out.violations.map((v, i) => <li key={i}>{v}</li>)}
