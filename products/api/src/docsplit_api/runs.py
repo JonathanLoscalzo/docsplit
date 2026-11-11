@@ -19,7 +19,7 @@ from typing import Any
 import httpx
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError, model_validator
 
 from docsplit.core import pdfium
 from docsplit.core.credentials import use_credentials
@@ -79,8 +79,15 @@ class Supabase:
 
 class RunRequest(BaseModel):
     packet_id: str
-    checklist: Checklist
+    checklist: Checklist | None = None  # inline checklist...
+    checklist_id: str | None = None  # ...or one saved in the library (read from the DB)
     credential_id: str | None = None  # bring-your-own provider key; None = the server's own env
+
+    @model_validator(mode="after")
+    def _exactly_one_checklist(self) -> RunRequest:
+        if (self.checklist is None) == (self.checklist_id is None):
+            raise ValueError("send exactly one of `checklist` or `checklist_id`")
+        return self
 
 
 class RunAccepted(BaseModel):
@@ -157,6 +164,17 @@ def runs_router(service: SplitService, db: Supabase, *, bucket: str = "packets")
             name = service.resolve(pipeline)
         except UnknownPipeline as exc:
             raise HTTPException(500, f"default pipeline misconfigured: {exc}") from exc
+        checklist = body.checklist
+        if body.checklist_id:
+            row = await db.one("checklists", id=body.checklist_id)
+            if row is None:
+                raise HTTPException(404, "checklist not found")
+            try:
+                checklist = Checklist(items=row["items"], version=row["created_at"])
+            except ValidationError as exc:
+                raise HTTPException(422, f"saved checklist is invalid: {exc.errors()[0]['msg']}") from exc
+        if checklist is None:  # unreachable: RunRequest guarantees one of them
+            raise HTTPException(422, "no checklist")
         creds = None
         if body.credential_id:
             row = await db.one("provider_credentials", id=body.credential_id)
@@ -168,11 +186,11 @@ def runs_router(service: SplitService, db: Supabase, *, bucket: str = "packets")
             {
                 "owner": packet_row["owner"],
                 "packet_id": body.packet_id,
-                "checklist": body.checklist.model_dump(),
+                "checklist": checklist.model_dump(),
                 "pipeline": name,
             }
         )
-        tasks.add_task(execute, run, packet_row, body.checklist, name, creds)
+        tasks.add_task(execute, run, packet_row, checklist, name, creds)
         return RunAccepted(run_id=run["id"])
 
     return router

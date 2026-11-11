@@ -19,7 +19,7 @@ export default async function ChecklistsPage() {
           {(data ?? []).map((c) => (
             <TableRow key={c.id}>
               <TableCell>{c.name}</TableCell>
-              <TableCell>{(c.items as { id: string }[]).map((i) => i.id).join(", ")}</TableCell>
+              <TableCell>{(c.items as { id: string; name: string }[]).map((i) => `${i.id} — ${i.name}`).join(" · ")}</TableCell>
               <TableCell className="text-right">
                 <form action={deleteChecklist}><input type="hidden" name="id" value={c.id} /><Button type="submit" variant="ghost" size="sm">Borrar</Button></form>
               </TableCell>
