@@ -11,10 +11,11 @@ import { startRun } from "./actions";
 
 type Saved = { id: string; name: string; items: unknown };
 
-export function NewRunForm({ checklists }: { checklists: Saved[] }) {
+export function NewRunForm({ checklists, credentials }: { checklists: Saved[]; credentials: { id: string; label: string }[] }) {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState('[\n  {"id": "FORM_A", "name": "Formulario A"}\n]');
+  const [credential, setCredential] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -33,7 +34,7 @@ export function NewRunForm({ checklists }: { checklists: Saved[] }) {
         .select("id")
         .single();
       if (e) return setError(e.message);
-      const res = await startRun(packet.id, text);
+      const res = await startRun(packet.id, text, credential);
       if (res.error) return setError(res.error);
       router.push(`/runs/${res.runId}`);
     });
@@ -58,6 +59,10 @@ export function NewRunForm({ checklists }: { checklists: Saved[] }) {
           </select>
         )}
         <Textarea rows={8} className="font-mono text-xs" value={text} onChange={(e) => setText(e.target.value)} />
+        <select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={credential} onChange={(e) => setCredential(e.target.value)}>
+          <option value="">Credencial: la del servidor</option>
+          {credentials.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+        </select>
         {error && <p className="text-sm text-destructive">{error}</p>}
         <Button onClick={submit} disabled={pending}>{pending ? "Subiendo…" : "Ejecutar"}</Button>
       </CardContent>

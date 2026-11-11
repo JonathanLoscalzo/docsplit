@@ -96,3 +96,47 @@ async def test_bad_default_pipeline_is_a_clear_500(registry: Registry) -> None:
     async with client(registry, FakeSupabase(default_pipeline="ghost")) as http:
         r = await http.post("/v1/runs", json=BODY, headers={"Authorization": "Bearer admin-jwt"})
     assert r.status_code == 500 and "ghost" in r.json()["detail"]
+
+
+NODE_BLOB = "AgICAgICAgICAgICfPSoOSMIqpiq7obqL8zvxsfGpc2WWaiu2ZFyIoSoiBy0tjSuuA=="
+KEY = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
+
+
+def test_decrypts_what_the_web_app_encrypts() -> None:
+    from docsplit.clients.runs import decrypt_secret
+
+    assert decrypt_secret(NODE_BLOB, KEY) == {"api_key": "sk-test"}
+
+
+async def test_run_uses_the_selected_credential(
+    registry: Registry, fake: FakeSupabase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from docsplit.core.credentials import current_credentials
+
+    monkeypatch.setenv("CREDENTIALS_KEY", KEY)
+    orig = fake.__call__
+    cred = {"id": "c1", "config": {"model": "openrouter/x"}, "secret_enc": NODE_BLOB}
+
+    def with_cred(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/rest/v1/provider_credentials":
+            return httpx.Response(200, json=[cred])
+        return orig(req)
+
+    seen: dict[str, str] = {}
+    service = SplitService(load_pipelines(EXAMPLES / "pipelines", registry))
+    real_split = service.split
+
+    async def spy(request):  # type: ignore[no-untyped-def]
+        seen.update(current_credentials())
+        return await real_split(request)
+
+    monkeypatch.setattr(service, "split", spy)
+    db = Supabase("http://supabase", "service-key", transport=httpx.MockTransport(with_cred))
+    app = create_app(service, runs=runs_router(service, db))
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as http:
+        r = await http.post(
+            "/v1/runs", json={**BODY, "credential_id": "c1"}, headers={"Authorization": "Bearer admin-jwt"}
+        )
+    assert r.status_code == 202
+    assert seen == {"model": "openrouter/x", "api_key": "sk-test"}
+    assert current_credentials() == {}  # never leaks outside the run
