@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/JonathanLoscalzo/docsplit/compare/v0.4.0...v0.5.0) (2026-11-11)
+
+
+### Features
+
+* **api:** fail runs that never finished — shutdown marker + background reaper (web 13) ([#52](https://github.com/JonathanLoscalzo/docsplit/issues/52)) ([eb83d98](https://github.com/JonathanLoscalzo/docsplit/commit/eb83d98aeaa91eb520bfe24ae83168dd003912ff))
+* checklists from the library by id; save a typed checklist from 'Nueva división'; show the checklist each run used (web 15) ([#49](https://github.com/JonathanLoscalzo/docsplit/issues/49)) ([3e2800b](https://github.com/JonathanLoscalzo/docsplit/commit/3e2800b3fc184f8a0a18c12c84ccfc9e28194bf9))
+* **web:** delete a file — removes the PDF from Storage and its runs; admin delete policy on storage (web 16) ([#51](https://github.com/JonathanLoscalzo/docsplit/issues/51)) ([aedba7d](https://github.com/JonathanLoscalzo/docsplit/commit/aedba7decd8ac45a8ae91819e15a355b668ada74))
+* **web:** Spanish/English UI with next-intl (web 7) ([#54](https://github.com/JonathanLoscalzo/docsplit/issues/54)) ([cd2dc13](https://github.com/JonathanLoscalzo/docsplit/commit/cd2dc13b7766021a583cfb00ab219a57883a47aa))
+* **web:** UI polish 2 — dark mode, loading and error states, empty states, mobile/overflow fixes (web 17) ([#53](https://github.com/JonathanLoscalzo/docsplit/issues/53)) ([77179e6](https://github.com/JonathanLoscalzo/docsplit/commit/77179e68f88e342cfb18f3ab8d07d33bba357bcf))
+
 ## [0.4.0](https://github.com/JonathanLoscalzo/docsplit/compare/v0.3.0...v0.4.0) (2026-11-11)
 
 
