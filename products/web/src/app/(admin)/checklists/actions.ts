@@ -13,7 +13,11 @@ export async function saveChecklist(_: string | null, form: FormData): Promise<s
     const name = String(form.get("name")).trim();
     if (!name) return t("nameMissing");
     const supabase = await createClient();
-    const { error } = await supabase.from("checklists").insert({ name, items });
+    const id = String(form.get("id") ?? "");
+    // Editing in place is safe: every run keeps its own snapshot of the checklist it used.
+    const { error } = id
+      ? await supabase.from("checklists").update({ name, items }).eq("id", id)
+      : await supabase.from("checklists").insert({ name, items });
     if (error) return error.message;
     revalidatePath("/checklists");
     return null;
