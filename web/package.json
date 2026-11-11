@@ -6,7 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "dev:all": "bash scripts/dev.sh",
+    "db:start": "npx --yes supabase@latest start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit",
+    "db:stop": "npx --yes supabase@latest stop",
+    "db:reset": "npx --yes supabase@latest db reset",
+    "db:test": "docker exec -i supabase_db_docsplit-web psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/rls.sql",
+    "admin:add": "bash scripts/add-admin.sh"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

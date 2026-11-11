@@ -25,7 +25,7 @@ export default async function CredentialsPage() {
               <TableCell>{c.provider}</TableCell>
               <TableCell>{(c.config as { model?: string }).model}</TableCell>
               <TableCell className="text-right">
-                <form action={deleteCredential}><input type="hidden" name="id" value={c.id} /><Button variant="ghost" size="sm">Borrar</Button></form>
+                <form action={deleteCredential}><input type="hidden" name="id" value={c.id} /><Button type="submit" variant="ghost" size="sm">Borrar</Button></form>
               </TableCell>
             </TableRow>
           ))}

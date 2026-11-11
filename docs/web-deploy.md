@@ -7,16 +7,7 @@ Browser ─▶ Next.js (Vercel) ──▶ Supabase (Auth/GitHub OAuth, Postgres,
 
 ## Local
 
-```bash
-cd web && cp .env.example .env.local          # fill CREDENTIALS_KEY (openssl rand -base64 32), SUPABASE_SERVICE_KEY
-npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit && npx supabase db reset
-pnpm install && pnpm dev                       # http://127.0.0.1:3000 (dev-only email/password login)
-# engine, from the repo root:
-SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SERVICE_KEY=<service_role key> CREDENTIALS_KEY=<same key> \
-  uv run docsplit serve --pipelines deploy/pipelines --port 8000 --no-save
-```
-
-`npx supabase status` prints the local keys. The local seed admin is `admin@example.com`.
+Ver [`web/README.md`](../web/README.md): `cd web && pnpm install && pnpm dev:all`.
 
 ## Production
 

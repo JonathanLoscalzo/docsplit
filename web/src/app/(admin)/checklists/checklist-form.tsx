@@ -13,7 +13,7 @@ export function ChecklistForm() {
       <Input name="name" placeholder="Nombre" required />
       <Textarea name="items" rows={6} className="font-mono text-xs" defaultValue={'[{"id": "FORM_A", "name": "Formulario A"}]'} />
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <Button disabled={pending}>Guardar</Button>
+      <Button type="submit" disabled={pending}>Guardar</Button>
     </form>
   );
 }
