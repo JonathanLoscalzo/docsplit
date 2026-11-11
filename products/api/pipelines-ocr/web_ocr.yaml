@@ -1,0 +1,15 @@
+# Like web_default, but pages with a weak or missing text layer are read with OCR (RapidOCR, CPU).
+# Only valid in the image built with OCR (docker build --build-arg WITH_OCR=1 ...): needs the `ocr` extra.
+name: web_ocr
+version: 1
+stages:
+  - extract:
+      use: ocr_fallback
+      min_quality: 0.6
+      base: {use: pdfium}
+      engine: {use: rapidocr, scale: 2.0}
+  - detect:
+      use: chunked
+      chunk_size: 40
+      inner: {use: ocr_llm, llm: {use: litellm}}
+  - validate: {use: coverage}

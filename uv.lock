@@ -959,13 +959,20 @@ dependencies = [
     { name = "httpx" },
 ]
 
+[package.optional-dependencies]
+ocr = [
+    { name = "docsplit-strands", extra = ["ocr"] },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "cryptography", specifier = ">=42" },
     { name = "docsplit", extras = ["api", "pdf"], editable = "." },
     { name = "docsplit-litellm", editable = "plugins/docsplit-litellm" },
+    { name = "docsplit-strands", extras = ["ocr"], marker = "extra == 'ocr'", editable = "plugins/docsplit-strands" },
     { name = "httpx", specifier = ">=0.27" },
 ]
+provides-extras = ["ocr"]
 
 [[package]]
 name = "docsplit-litellm"

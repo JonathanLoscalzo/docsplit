@@ -1,6 +1,6 @@
 # Default pipeline for the web client: text layer + a text LLM through LiteLLM.
 # The model and API key come from the user's credential (Credenciales screen), per run.
-# No OCR: scanned (image-only) packets need the OCR plugin image — see docs/web-deploy.md.
+# No OCR: scanned (image-only) packets need the OCR image and pipeline `web_ocr` — see docs/web-deploy.md.
 name: web_default
 version: 1
 stages:

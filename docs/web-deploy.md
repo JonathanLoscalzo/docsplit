@@ -38,8 +38,11 @@ Ver [`products/web/README.md`](../products/web/README.md): `cd products/web && p
 
 ## Things to know
 - Free Supabase projects pause after a week without activity (resume from the dashboard).
-- `web_default` reads the PDF text layer only. Scanned packets need OCR: build the API image with the
-  `docsplit-strands[ocr]` plugin and use a pipeline like `plugins/docsplit-strands/pipelines/strands_ocr_llm.yaml`
-  (that plugin takes credentials from env/AWS profile, not from the Credenciales screen yet).
+- `web_default` reads the PDF text layer only. For scanned PDFs build the image with OCR
+  (`docker build -f products/api/Dockerfile --build-arg WITH_OCR=1 .`, ~680 MB instead of ~420 MB; CPU-only
+  RapidOCR, models baked into the image) and the API also serves the `web_ocr` pipeline: text layer first,
+  OCR only on pages where it is weak. It still uses the model from the Credenciales screen (LiteLLM).
+  The web does not pick a pipeline per run yet: make it the default with
+  `insert into settings (key, value) values ('default_pipeline', '"web_ocr"') on conflict (key) do update set value = excluded.value;`.
 - The service key and `CREDENTIALS_KEY` live only on the server side (Vercel env, Cloud Run secrets); the
   browser can list credentials but never read a secret back.
