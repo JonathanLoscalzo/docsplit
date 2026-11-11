@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createClient } from "@/lib/supabase/server";
@@ -14,8 +15,9 @@ export default async function RunsPage() {
     .overrideTypes<(Pick<Run, "id" | "status" | "pipeline" | "tokens" | "cost" | "duration_ms" | "created_at"> & { packets: { filename: string } | null })[]>();
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Historial</h1>
+    <div>
+      <PageHeader title="Historial" description="Todas las corridas, de la más reciente a la más antigua." />
+      <div className="overflow-hidden rounded-lg border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -39,6 +41,7 @@ export default async function RunsPage() {
           {!data?.length && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Todavía no hay corridas</TableCell></TableRow>}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }

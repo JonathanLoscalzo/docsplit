@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FileText, History, KeyRound, ListChecks } from "lucide-react";
+import { FileText, History, KeyRound, ListChecks, Scissors } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarInset,
@@ -34,7 +34,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/">) {
   return (
     <SidebarProvider>
       <Sidebar>
-        <SidebarHeader className="px-4 py-3 font-semibold">docsplit</SidebarHeader>
+        <SidebarHeader className="flex-row items-center gap-2 px-4 py-4">
+          <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground"><Scissors className="size-4" /></span>
+          <span className="text-base font-semibold tracking-tight">docsplit</span>
+        </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
             <SidebarMenu>
@@ -55,8 +58,8 @@ export default async function AdminLayout({ children }: LayoutProps<"/">) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-12 items-center border-b px-3"><SidebarTrigger /></header>
-        <div className="p-6">{children}</div>
+        <header className="flex h-12 items-center border-b bg-background px-3"><SidebarTrigger /></header>
+        <div className="mx-auto w-full max-w-6xl p-6 lg:p-8">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );

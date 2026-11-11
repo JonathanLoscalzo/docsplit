@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createClient } from "@/lib/supabase/server";
@@ -9,13 +10,12 @@ export default async function CredentialsPage() {
   const { data } = await supabase.from("provider_credentials").select("id,provider,label,config").order("created_at");
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold">Credenciales</h1>
-        <p className="text-sm text-muted-foreground">
-          Tus propias keys para los modelos. Se guardan cifradas y no se pueden volver a leer desde el navegador.
-        </p>
-      </div>
-      <CredentialForm />
+      <PageHeader
+        title="Credenciales"
+        description="Tus propias keys para los modelos. Se guardan cifradas y no se pueden volver a leer desde el navegador."
+      />
+      <div className="rounded-lg border bg-card p-4"><CredentialForm /></div>
+      <div className="overflow-hidden rounded-lg border bg-card">
       <Table>
         <TableHeader><TableRow><TableHead>Nombre</TableHead><TableHead>Proveedor</TableHead><TableHead>Modelo</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>
@@ -31,6 +31,7 @@ export default async function CredentialsPage() {
           ))}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }
