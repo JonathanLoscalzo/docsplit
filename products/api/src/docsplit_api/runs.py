@@ -7,12 +7,14 @@ Flow: browser uploads a PDF to Storage -> POST /v1/runs {packet_id, checklist} (
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import logging
 import os
 import shutil
 import tempfile
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -68,6 +70,23 @@ class Supabase:
     async def update_run(self, run_id: str, patch: dict[str, Any]) -> None:
         r = await self._http.patch("/rest/v1/runs", params={"id": f"eq.{run_id}"}, json=patch)
         r.raise_for_status()
+
+    async def reap_stuck(self, max_age: timedelta) -> int:
+        """Mark runs that never finished (process recycled, crashed...) as failed. Returns how many."""
+        now = datetime.now(UTC)
+        r = await self._http.patch(
+            "/rest/v1/runs",
+            params={"status": "in.(queued,running)", "created_at": f"lt.{(now - max_age).isoformat()}"},
+            json={
+                "status": "failed",
+                "error": f"Interrupted: no result after {int(max_age.total_seconds() // 60)} min "
+                "(the server restarted or the run was lost). Run it again.",
+                "finished_at": now.isoformat(),
+            },
+            headers={"Prefer": "return=representation"},
+        )
+        r.raise_for_status()
+        return len(r.json())
 
     async def download(self, bucket: str, path: str, dest: Path) -> None:
         async with self._http.stream("GET", f"/storage/v1/object/{bucket}/{path}") as r:
@@ -147,6 +166,13 @@ def runs_router(service: SplitService, db: Supabase, *, bucket: str = "packets")
                     "finished_at": res.finished_at or None,
                 },
             )
+        except asyncio.CancelledError:  # graceful shutdown (SIGTERM): say so instead of leaving 'running'
+            await asyncio.shield(
+                db.update_run(
+                    run["id"], {"status": "failed", "error": "Interrupted: the server shut down. Run it again."}
+                )
+            )
+            raise
         except Exception as exc:  # the row must never stay 'running'
             log.exception("run %s failed", run["id"])
             await db.update_run(run["id"], {"status": "failed", "error": f"{type(exc).__name__}: {exc}"})
@@ -194,3 +220,14 @@ def runs_router(service: SplitService, db: Supabase, *, bucket: str = "packets")
         return RunAccepted(run_id=run["id"])
 
     return router
+
+
+async def reap_forever(db: Supabase, *, max_age: timedelta, interval_s: float) -> None:
+    """Background loop: every ``interval_s`` seconds fail the runs older than ``max_age`` that never finished."""
+    while True:
+        try:
+            if n := await db.reap_stuck(max_age):
+                log.warning("marked %d stuck run(s) as failed", n)
+        except Exception:  # a flaky DB call must not kill the loop
+            log.exception("reaper pass failed")
+        await asyncio.sleep(interval_s)
