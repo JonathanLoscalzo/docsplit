@@ -7,12 +7,12 @@ Admin interno para docsplit (Next.js + Supabase). Solo entran super-admins (emai
 ```text
 Navegador ──(supabase-js)──▶ Supabase: login, subir PDF, leer tablas, Realtime
     │
-    └─ "Ejecutar" ─▶ server action de Next ──▶ motor docsplit :8000  POST /v1/runs + tu token
+    └─ "Ejecutar" ─▶ server action de Next ──▶ API del producto :8000  POST /v1/runs + tu token
 ```
 
-- El navegador habla **directo con Supabase** (auth, Storage, tablas). La seguridad son las reglas RLS de `supabase/migrations`, no Next.
+- El navegador habla **directo con Supabase** (auth, Storage, tablas). La seguridad son las reglas RLS de `../supabase/migrations`, no Next.
 - Para ejecutar, una *server action* (`src/app/(admin)/new/actions.ts`) llama al motor desde el servidor de Next con el token de la sesión. Así no hace falta CORS ni exponer el motor.
-- El motor (`src/docsplit/clients/runs.py`) valida el token contra Supabase y el email contra `admins`, responde `202` y procesa en background. Actualiza la fila de `runs`, y la pantalla la sigue por Realtime.
+- El motor (`products/api/src/docsplit_api/runs.py`) valida el token contra Supabase y el email contra `admins`, responde `202` y procesa en background. Actualiza la fila de `runs`, y la pantalla la sigue por Realtime.
 - Las credenciales de modelo (OpenRouter, Gemini, Bedrock...) se cifran en el servidor de Next con `CREDENTIALS_KEY` y el motor las descifra solo durante la corrida. El navegador nunca las puede leer.
 
 ## Desarrollo local
@@ -20,15 +20,15 @@ Navegador ──(supabase-js)──▶ Supabase: login, subir PDF, leer tablas, 
 Requisitos: Docker, Node 24 + pnpm, `uv`.
 
 ```bash
-cd web
+cd products/web
 pnpm install
-pnpm dev:all                        # Supabase + motor (:8000) + Next (:3000)
+pnpm dev:all                        # Supabase + API del producto (:8000) + Next (:3000)
 pnpm admin:add vos@ejemplo.com      # en otra terminal: tu email de GitHub
 ```
 
 Abrí **http://127.0.0.1:3000** (con `127.0.0.1`, no `localhost`: el redirect de OAuth está registrado con esa IP).
 
-La primera vez `dev:all` crea `web/.env.local` solo (genera `CREDENTIALS_KEY` y toma la service key del Supabase local). Con Ctrl+C se paran el motor y Next; Supabase sigue corriendo hasta `pnpm db:stop`.
+La primera vez `dev:all` crea `products/web/.env.local` solo (genera `CREDENTIALS_KEY` y toma la service key del Supabase local). Con Ctrl+C se paran el motor y Next; Supabase sigue corriendo hasta `pnpm db:stop`.
 
 ### Scripts
 
@@ -38,7 +38,7 @@ La primera vez `dev:all` crea `web/.env.local` solo (genera `CREDENTIALS_KEY` y 
 | `pnpm dev` | Solo Next, si ya tenés Supabase y el motor corriendo. |
 | `pnpm db:start` / `db:stop` | Supabase local en Docker. |
 | `pnpm db:reset` | Recrea la base: aplica migraciones y `seed.sql`. |
-| `pnpm db:new <nombre>` | Crea una migración vacía en `supabase/migrations/`. |
+| `pnpm db:new <nombre>` | Crea una migración vacía en `products/supabase/migrations/`. |
 | `pnpm db:push` | Aplica las migraciones a producción (antes: `npx supabase link --project-ref <ref>`). |
 | `pnpm db:test` | Prueba las reglas RLS (corre en una transacción que se descarta). |
 | `pnpm admin:add <email>` | Agrega un super-admin a la base local. |
@@ -48,7 +48,7 @@ La primera vez `dev:all` crea `web/.env.local` solo (genera `CREDENTIALS_KEY` y 
 
 1. Creá una OAuth app en <https://github.com/settings/developers>:
    Homepage `http://127.0.0.1:3000`, callback `http://127.0.0.1:54321/auth/v1/callback`.
-2. Guardá el client id y el secret en `web/supabase/.env` (git lo ignora; ver `.env.example`):
+2. Guardá el client id y el secret en `products/supabase/.env` (git lo ignora; ver `.env.example`):
    ```
    SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID=...
    SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET=...
@@ -61,7 +61,7 @@ En desarrollo la pantalla de login también tiene un formulario email/password, 
 
 1. **Nueva división**: subí `../examples/packet/packet.pdf` y pegá `../examples/packet/checklist.json`.
 2. Con el pipeline de ejemplo (simulado) la corrida termina `succeeded` pero sin documentos.
-3. Para clasificar de verdad: en **Credenciales** cargá tu key y un modelo LiteLLM (p. ej. `openrouter/anthropic/claude-sonnet-4`), poné `web_default` como pipeline y arrancá el motor con `PIPELINES_DIR=deploy/pipelines pnpm dev:all`:
+3. Para clasificar de verdad: en **Credenciales** cargá tu key y un modelo LiteLLM (p. ej. `openrouter/anthropic/claude-sonnet-4`), poné `web_default` como pipeline y arrancá el motor con `PIPELINES_DIR=products/api/pipelines pnpm dev:all`:
    ```bash
    docker exec -i supabase_db_docsplit-web psql -U postgres \
      -c "update settings set value='\"web_default\"' where key='default_pipeline'"

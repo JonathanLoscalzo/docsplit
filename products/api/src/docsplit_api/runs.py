@@ -1,4 +1,4 @@
-"""Web-facing runs API: Supabase JWT in, a row in ``runs`` out. Install with the ``api`` extra.
+"""Web-facing runs API: Supabase JWT in, a row in ``runs`` out.
 
 Flow: browser uploads a PDF to Storage -> POST /v1/runs {packet_id, checklist} (Supabase access token)
 -> 202 + run_id -> the engine downloads the PDF, runs the default pipeline and updates the ``runs`` row

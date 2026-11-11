@@ -8,13 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "dev:all": "bash scripts/dev.sh",
-    "db:start": "npx --yes supabase@latest start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit",
-    "db:stop": "npx --yes supabase@latest stop",
-    "db:reset": "npx --yes supabase@latest db reset",
-    "db:test": "docker exec -i supabase_db_docsplit-web psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/rls.sql",
+    "db:start": "npx --yes supabase@latest --workdir .. start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit",
+    "db:stop": "npx --yes supabase@latest --workdir .. stop",
+    "db:reset": "npx --yes supabase@latest --workdir .. db reset",
+    "db:test": "docker exec -i supabase_db_docsplit-web psql -U postgres -v ON_ERROR_STOP=1 < ../supabase/tests/rls.sql",
     "admin:add": "bash scripts/add-admin.sh",
-    "db:new": "npx --yes supabase@latest migration new",
-    "db:push": "npx --yes supabase@latest db push"
+    "db:new": "npx --yes supabase@latest --workdir .. migration new",
+    "db:push": "npx --yes supabase@latest --workdir .. db push"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

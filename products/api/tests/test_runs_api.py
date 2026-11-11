@@ -10,12 +10,12 @@ import httpx
 import pytest
 
 from docsplit.clients.api import create_app
-from docsplit.clients.runs import Supabase, runs_router
 from docsplit.core.registry import Registry
 from docsplit.pipeline.loader import load_pipelines
 from docsplit.service import SplitService
+from docsplit_api.runs import Supabase, runs_router
 
-EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
+EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 PDF = (EXAMPLES / "packet" / "packet.pdf").read_bytes()
 PACKET = {"id": "pk1", "owner": "u1", "storage_path": "u1/packet.pdf"}
 
@@ -57,7 +57,7 @@ def fake() -> FakeSupabase:
 def client(registry: Registry, fake: FakeSupabase) -> httpx.AsyncClient:
     service = SplitService(load_pipelines(EXAMPLES / "pipelines", registry))
     db = Supabase("http://supabase", "service-key", transport=httpx.MockTransport(fake))
-    app = create_app(service, runs=runs_router(service, db))
+    app = create_app(service, routers=[runs_router(service, db)])
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
 
 
@@ -103,7 +103,7 @@ KEY = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
 
 
 def test_decrypts_what_the_web_app_encrypts() -> None:
-    from docsplit.clients.runs import decrypt_secret
+    from docsplit_api.runs import decrypt_secret
 
     assert decrypt_secret(NODE_BLOB, KEY) == {"api_key": "sk-test"}
 
@@ -132,7 +132,7 @@ async def test_run_uses_the_selected_credential(
 
     monkeypatch.setattr(service, "split", spy)
     db = Supabase("http://supabase", "service-key", transport=httpx.MockTransport(with_cred))
-    app = create_app(service, runs=runs_router(service, db))
+    app = create_app(service, routers=[runs_router(service, db)])
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as http:
         r = await http.post(
             "/v1/runs", json={**BODY, "credential_id": "c1"}, headers={"Authorization": "Bearer admin-jwt"}

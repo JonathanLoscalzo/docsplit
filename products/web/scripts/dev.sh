@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# One command for local dev: Supabase (Docker) + docsplit engine :8000 + Next :3000.
+# One command for local dev: Supabase (Docker) + product API :8000 + Next :3000.
 # First run also creates .env.local (random CREDENTIALS_KEY, local Supabase service key).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SB="npx --yes supabase@latest"
+SB="npx --yes supabase@latest --workdir .."
 $SB start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit >/dev/null
 
 if [ ! -f .env.local ]; then
@@ -19,5 +19,5 @@ set -a; . ./.env.local; set +a
 export SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL"
 
 trap 'kill 0' EXIT   # Ctrl+C stops the engine and Next (Supabase keeps running: pnpm db:stop)
-(cd .. && uv run docsplit serve --pipelines "${PIPELINES_DIR:-examples/pipelines}" --port 8000 --no-save) &
+(cd ../.. && uv run docsplit-api --pipelines "${PIPELINES_DIR:-examples/pipelines}" --port 8000) &
 pnpm dev -H 127.0.0.1 -p 3000

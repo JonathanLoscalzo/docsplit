@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -13,6 +13,7 @@ resolution-markers = [
 [manifest]
 members = [
     "docsplit",
+    "docsplit-api",
     "docsplit-litellm",
     "docsplit-strands",
 ]
@@ -885,9 +886,7 @@ dependencies = [
 
 [package.optional-dependencies]
 api = [
-    { name = "cryptography" },
     { name = "fastapi" },
-    { name = "httpx" },
     { name = "uvicorn" },
 ]
 mcp = [
@@ -905,6 +904,7 @@ pdf = [
 [package.dev-dependencies]
 dev = [
     { name = "bandit" },
+    { name = "docsplit-api" },
     { name = "docsplit-litellm" },
     { name = "docsplit-strands", extra = ["ocr"] },
     { name = "httpx" },
@@ -919,10 +919,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cryptography", marker = "extra == 'api'", specifier = ">=42" },
     { name = "fastapi", marker = "extra == 'api'", specifier = ">=0.110" },
     { name = "fastmcp", marker = "extra == 'mcp'", specifier = ">=2" },
-    { name = "httpx", marker = "extra == 'api'", specifier = ">=0.27" },
     { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'otel'", specifier = ">=1.25" },
     { name = "opentelemetry-sdk", marker = "extra == 'otel'", specifier = ">=1.25" },
     { name = "pillow", marker = "extra == 'pdf'", specifier = ">=10" },
@@ -937,6 +935,7 @@ provides-extras = ["pdf", "api", "mcp", "otel"]
 [package.metadata.requires-dev]
 dev = [
     { name = "bandit", extras = ["toml"], specifier = ">=1.9.4" },
+    { name = "docsplit-api", editable = "products/api" },
     { name = "docsplit-litellm", editable = "plugins/docsplit-litellm" },
     { name = "docsplit-strands", extras = ["ocr"], editable = "plugins/docsplit-strands" },
     { name = "httpx", specifier = ">=0.27" },
@@ -947,6 +946,25 @@ dev = [
     { name = "ruff", specifier = ">=0.5" },
     { name = "ty", specifier = ">=0.0.1" },
     { name = "types-pyyaml" },
+]
+
+[[package]]
+name = "docsplit-api"
+version = "0.1.0"
+source = { editable = "products/api" }
+dependencies = [
+    { name = "cryptography" },
+    { name = "docsplit", extra = ["api", "pdf"] },
+    { name = "docsplit-litellm" },
+    { name = "httpx" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cryptography", specifier = ">=42" },
+    { name = "docsplit", extras = ["api", "pdf"], editable = "." },
+    { name = "docsplit-litellm", editable = "plugins/docsplit-litellm" },
+    { name = "httpx", specifier = ">=0.27" },
 ]
 
 [[package]]
@@ -1385,8 +1403,8 @@ name = "httpcore2"
 version = "2.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "h11" },
-    { name = "truststore" },
+    { name = "h11", marker = "python_full_version < '3.12' or python_full_version >= '3.15' or sys_platform != 'emscripten'" },
+    { name = "truststore", marker = "python_full_version < '3.12' or python_full_version >= '3.15' or sys_platform != 'emscripten'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c0/61/afa9d6b7452f9eca73f73d45324eb0bb52f098fd5e6049bf6b8263be9b4e/httpcore2-2.16.0.tar.gz", hash = "sha256:c72cd0413563b17e1cd8354677dff887466f8ec2551679759e93126534428643", size = 69886, upload-time = "2026-10-21T07:09:45.31Z" }
 wheels = [

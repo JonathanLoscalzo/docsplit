@@ -24,24 +24,24 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run ruff check
       - run: uv run pyright
-      - run: uv run ty check src plugins tests
-      - run: uv run bandit -c pyproject.toml -q -r src
+      - run: uv run ty check src plugins products tests
+      - run: uv run bandit -c pyproject.toml -q -r src products/api/src
 
   web:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: web
+        working-directory: products/web
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: web/package.json
+          package_json_file: products/web/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
+          cache-dependency-path: products/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm build
