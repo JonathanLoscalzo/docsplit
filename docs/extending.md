@@ -142,6 +142,8 @@ It inherits timeout handling, output validation, temp-dir cleanup and metrics. P
 
 ## Plug in a tracer
 
+There is already an OpenTelemetry adapter and a composite one ([observability.md](observability.md)); write your own only for something else.
+
 ```python
 class MyTracer:
     @asynccontextmanager

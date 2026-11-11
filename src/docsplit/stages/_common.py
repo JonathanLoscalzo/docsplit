@@ -20,8 +20,15 @@ async def ask_split(*, llm: LLM, request: LLMRequest, ctx: Context, attempts: in
     current = request
     last_error = ""
     for attempt in range(attempts):
-        async with ctx.limits("llm"), ctx.tracer.span("llm.complete", attempt=attempt):
+        async with ctx.limits("llm"), ctx.tracer.span("llm.complete", attempt=attempt) as span:
             response = await llm.complete(current)
+            span.attrs.update(
+                model=response.model,
+                tokens_in=response.tokens_in,
+                tokens_out=response.tokens_out,
+                tokens_thinking=response.tokens_thinking,
+                cost_usd=response.cost_usd,
+            )
         metrics += Metrics(
             tokens_in=response.tokens_in,
             tokens_out=response.tokens_out,

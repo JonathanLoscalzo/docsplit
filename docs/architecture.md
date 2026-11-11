@@ -70,6 +70,8 @@ times it, adds the metrics to the total and records a `StageReport`. Stages do n
 
 ## Observability
 
+See [observability.md](observability.md) for the span tree, OpenTelemetry export and the content filter.
+
 Spans go through a `Tracer` port. The default is in-memory (spans end up in the result); another backend is plugged in with
 `tracer_factory`. See [extending.md](extending.md#plug-in-a-tracer).
 
@@ -81,7 +83,7 @@ Move the execution, not the logic:
 |---|---|
 | `InProcessRunner` | a runner that enqueues stage executions or schedules a durable workflow |
 | `uri` to a local path | `uri` to object storage |
-| `InMemoryTracer` | an OpenTelemetry adapter |
+| `InMemoryTracer` | the OpenTelemetry adapter (implemented; see observability.md) |
 
 Requirements already honored: `State` and `StageResult.update` are serializable; files travel by reference;
 stages should be idempotent.

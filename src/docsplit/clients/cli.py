@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import sys
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from docsplit.pipeline.loader import load_pipelines
 from docsplit.pipeline.pipeline import Pipeline
 from docsplit.pipeline.records import JsonFileResultStore
 from docsplit.pipeline.run_models import ResultStore, StageReport
+from docsplit.pipeline.tracing import TRACING_ENV, TracingConfigError, parse_tokens, tracer_factory_from_env
 from docsplit.service import SplitService
 
 
@@ -115,7 +117,9 @@ async def _split(args: argparse.Namespace) -> int:
         page_count=await asyncio.to_thread(pdfium.page_count, pdf),
         size_bytes=pdf.stat().st_size,
     )
-    pipeline = Pipeline.from_yaml(args.pipeline, default_registry(), result_store=_store(args))
+    pipeline = Pipeline.from_yaml(
+        args.pipeline, default_registry(), result_store=_store(args), tracer_factory=tracer_factory_from_env()
+    )
     run = await pipeline.run(packet, load_checklist(args.checklist))
     if args.json:
         print(run.model_dump_json(indent=2))
@@ -138,7 +142,11 @@ async def _eval(args: argparse.Namespace) -> int:
     registry = default_registry()
     cases = load_dataset(args.dataset)
     store = _store(args)
-    reports = [await evaluate(Pipeline.from_yaml(p, registry, result_store=store), cases) for p in args.pipelines]
+    tracers = tracer_factory_from_env()
+    reports = [
+        await evaluate(Pipeline.from_yaml(p, registry, result_store=store, tracer_factory=tracers), cases)
+        for p in args.pipelines
+    ]
     print(render_markdown(reports))
     return 0
 
@@ -147,8 +155,9 @@ async def _compare(args: argparse.Namespace) -> int:
     registry = default_registry()
     cases = load_dataset(args.dataset)
     store = _store(args)
-    a = await evaluate(Pipeline.from_yaml(args.a, registry, result_store=store), cases)
-    b = await evaluate(Pipeline.from_yaml(args.b, registry, result_store=store), cases)
+    tracers = tracer_factory_from_env()
+    a = await evaluate(Pipeline.from_yaml(args.a, registry, result_store=store, tracer_factory=tracers), cases)
+    b = await evaluate(Pipeline.from_yaml(args.b, registry, result_store=store, tracer_factory=tracers), cases)
     print(render_markdown([a, b]))
     print()
     for key, value in compare(a, b, metric=args.metric).items():
@@ -159,6 +168,11 @@ async def _compare(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     load_dotenv()  # .env in the working directory (gitignored); real env vars win
     args = _parser().parse_args(argv)
+    try:
+        parse_tokens(os.environ.get(TRACING_ENV, ""))  # fail early, with a clear message
+    except TracingConfigError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     if args.cmd == "split":
         return asyncio.run(_split(args))
     if args.cmd == "eval":
@@ -166,7 +180,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "compare":
         return asyncio.run(_compare(args))
 
-    pipelines = load_pipelines(args.pipelines, default_registry(), result_store=_store(args))
+    pipelines = load_pipelines(
+        args.pipelines, default_registry(), result_store=_store(args), tracer_factory=tracer_factory_from_env()
+    )
     service = SplitService(pipelines)
     if args.cmd == "serve":
         import uvicorn  # optional extra, imported lazily

@@ -10,6 +10,7 @@ LAYER = {
     "core": 0,
     "stages": 1,
     "testing": 1,
+    "otel": 1,
     "pipeline": 2,
     "harness": 3,
     "service": 3,

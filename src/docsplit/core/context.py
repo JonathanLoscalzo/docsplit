@@ -6,7 +6,7 @@ import asyncio
 import logging
 import time
 from collections.abc import AsyncGenerator, Callable
-from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from contextlib import AbstractAsyncContextManager, AsyncExitStack, asynccontextmanager
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass, field
 from typing import Any, Protocol
@@ -67,6 +67,35 @@ class InMemoryTracer:
 
     def finished_spans(self) -> list[dict[str, Any]]:
         return [asdict(s) for s in self.spans]
+
+
+class CompositeTracer:
+    """Fans every span out to several tracers (e.g. in-memory for the saved record + OpenTelemetry).
+
+    The caller gets one ``Span``; whatever it adds to ``span.attrs`` (the pipeline adds the stage metrics) is copied to
+    each child span just before the children close. ``finished_spans`` is the concatenation of the children's.
+    """
+
+    def __init__(self, tracers: list[Tracer]) -> None:
+        self.tracers = tracers
+
+    @asynccontextmanager
+    async def span(self, name: str, **attrs: Any) -> AsyncGenerator[Span, None]:
+        async with AsyncExitStack() as stack:
+            children = [await stack.enter_async_context(t.span(name, **attrs)) for t in self.tracers]
+            span = Span(id=0, name=name, parent=None, start=time.perf_counter(), attrs=dict(attrs))
+            try:
+                yield span
+            except BaseException as exc:
+                span.error = f"{type(exc).__name__}: {exc}"
+                raise
+            finally:
+                span.end = time.perf_counter()
+                for child in children:
+                    child.attrs.update(span.attrs)
+
+    def finished_spans(self) -> list[dict[str, Any]]:
+        return [s for tracer in self.tracers for s in tracer.finished_spans()]
 
 
 class Limits:

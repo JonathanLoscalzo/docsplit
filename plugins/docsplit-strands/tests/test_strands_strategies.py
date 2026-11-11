@@ -14,6 +14,7 @@ from docsplit.pipeline.spec import PipelineSpec
 from docsplit_strands.models import build_model
 from docsplit_strands.multimodal import StrandsMultimodalDetector
 
+DATASET = Path(__file__).resolve().parents[3] / "examples" / "dataset.json"
 CHECKLIST = Checklist(
     items=[
         ChecklistItem(id="FORM_A", name="Identification form"),
@@ -216,3 +217,22 @@ def test_rapidocr_engine_reads_a_rendered_page(tmp_path: Path) -> None:
     packet = Packet(id="p", uri=str(pdf), page_count=1, size_bytes=pdf.stat().st_size)
     page = asyncio.run(RapidOcrEngine().read(packet, 1))
     assert "PURCHASE" in page.text.upper() and page.quality > 0.5 and page.source == "ocr"
+
+
+async def test_the_strands_span_carries_model_tokens_and_stop_reason(registry: Registry) -> None:
+    from docsplit.harness.dataset import load_dataset
+
+    case = load_dataset(DATASET)[0]
+    spec = PipelineSpec.from_dict(
+        {
+            "stages": [
+                {"extract": {"use": "inline"}},
+                {"detect": {"use": "strands_ocr_llm", "model": ScriptedModel(text_answer)}},
+            ]
+        }
+    )
+    run = await Pipeline.build(spec, registry).run(case.packet, case.checklist)
+    (span,) = [s for s in run.spans if s["name"] == "strands.invoke"]
+    assert span["attrs"]["model"] == "scripted-1"
+    assert span["attrs"]["tokens_in"] == 11 and span["attrs"]["tokens_out"] == 7
+    assert "stop_reason" in span["attrs"]

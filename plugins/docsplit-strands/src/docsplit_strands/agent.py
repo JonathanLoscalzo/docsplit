@@ -69,9 +69,15 @@ async def run_split(
         try:
             async with (
                 ctx.limits("llm"),
-                ctx.tracer.span("strands.invoke", attempt=attempt),
+                ctx.tracer.span("strands.invoke", attempt=attempt, model=model_name(model)) as span,
             ):
                 result = await agent.invoke_async(prompt, structured_output_model=SplitOutput)
+                usage = result.metrics.accumulated_usage
+                span.attrs.update(
+                    tokens_in=int(usage.get("inputTokens", 0)),
+                    tokens_out=int(usage.get("outputTokens", 0)),
+                    stop_reason=str(result.stop_reason),
+                )
         except (StructuredOutputException, ValidationError) as exc:
             last_error = str(exc)
             metrics.retries += 1
@@ -80,7 +86,6 @@ async def run_split(
                 {"text": f"Your previous answer was invalid, fix it:\n{last_error}"},
             ]
             continue
-        usage = result.metrics.accumulated_usage
         tokens_in, tokens_out = int(usage.get("inputTokens", 0)), int(usage.get("outputTokens", 0))
         metrics += Metrics(
             tokens_in=tokens_in,

@@ -73,12 +73,12 @@ class LangGraphSplitDetector:
     provides = frozenset({"result"})
 
     def __init__(self, *, model_id: str) -> None:
-        self.graph = build_graph(model_id)          # the client's compiled StateGraph
+        self.graph = build_graph(model_id)  # the client's compiled StateGraph
 
     async def run(self, state: State, ctx: Context) -> StageResult:
-        async with ctx.limits("llm"):                # respect the shared model limit
+        async with ctx.limits("llm"):  # respect the shared model limit
             out = await self.graph.ainvoke(to_graph_input(state))
-        result = SplitResult(documents=[...], unmatched=[...])   # map the graph output
+        result = SplitResult(documents=[...], unmatched=[...])  # map the graph output
         return StageResult(
             update={"result": result},
             metrics=Metrics(llm_calls=out["calls"], tokens_in=out["tokens_in"], tokens_out=out["tokens_out"]),
@@ -113,7 +113,8 @@ An illustrative sketch (not tested; adapt it to the broker library you choose):
 ```python
 service = SplitService(load_pipelines(PIPELINES_DIR, default_registry(), result_store=store))
 
-@broker.subscriber("docsplit.split")        # message body = a SplitRequest as JSON
+
+@broker.subscriber("docsplit.split")  # message body = a SplitRequest as JSON
 @broker.publisher("docsplit.results")
 async def handle(request: SplitRequest) -> RunResult:
     return await service.split(request)

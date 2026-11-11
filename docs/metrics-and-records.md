@@ -111,7 +111,7 @@ Note: `input.packet.meta` is saved as given. If you put page texts there, the re
 
 ## Tracing backends
 
-Spans go through a `Tracer` port with two methods (`span` and `finished_spans`). The default keeps them in memory
-and they end up in `RunResult.spans`. To send them elsewhere (Langfuse, OpenTelemetry), implement the port and pass
-`tracer_factory=` when building the pipeline: [extending.md](extending.md#plug-in-a-tracer). The pipeline adds the
-stage metrics to the span's attributes just before the span closes, so an adapter can export them.
+Spans go through a `Tracer` port with two methods (`span` and `finished_spans`). The default keeps them in memory and they
+end up in `RunResult.spans` and in the saved record. They can also be exported through OpenTelemetry (Langfuse and others),
+together with the in-memory ones, with content filtered out by default: see [observability.md](observability.md). The
+pipeline adds the stage metrics to the span's attributes just before the span closes, so any adapter can export them.

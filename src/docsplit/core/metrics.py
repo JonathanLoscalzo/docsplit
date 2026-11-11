@@ -19,6 +19,11 @@ class Metrics(BaseModel):
     models: list[str] = Field(default_factory=list)
 
     def __add__(self, other: Metrics) -> Metrics:
+        """Combine two metrics into a new one (used to total the stages of a run or the windows of a chunked detector).
+
+        Every numeric field is summed. `models` is merged without duplicates, keeping first-seen order.
+        Neither operand is modified.
+        """
         data = {
             name: getattr(self, name) + getattr(other, name) for name in type(self).model_fields if name != "models"
         }

@@ -15,11 +15,12 @@ every step can be swapped, measured the same way and compared on the same harnes
 | 5 | [models.md](models.md) | LLMs, Strands strategies, providers, AWS/Bedrock setup, OCR, prompts |
 | 6 | [evals.md](evals.md) | How evaluation works, the metrics, comparing strategies, building a dataset |
 | 7 | [metrics-and-records.md](metrics-and-records.md) | What each stage measures and what a saved run contains |
-| 8 | [clients.md](clients.md) | CLI, HTTP API, MCP and every environment variable |
-| 9 | [deployment.md](deployment.md) | One installation per client profile, queue consumers, what is and is not implemented |
-| 10 | [plugins.md](plugins.md) | How plugins are discovered through entry points, and how to write one |
-| 11 | [extending.md](extending.md) | Write your own stage, model adapter, OCR engine, tracer or runner |
-| 12 | [development.md](development.md) | Tooling, tests, CI, releases |
+| 8 | [observability.md](observability.md) | Spans, OpenTelemetry, using several backends, and keeping document content out of exports |
+| 9 | [clients.md](clients.md) | CLI, HTTP API, MCP and every environment variable |
+| 10 | [deployment.md](deployment.md) | One installation per client profile, queue consumers, what is and is not implemented |
+| 11 | [plugins.md](plugins.md) | How plugins are discovered through entry points, and how to write one |
+| 12 | [extending.md](extending.md) | Write your own stage, model adapter, OCR engine, tracer or runner |
+| 13 | [development.md](development.md) | Tooling, tests, CI, releases |
 
 [sequence.md](sequence.md) has the call sequence of `docsplit eval` as a diagram.
 
@@ -36,7 +37,8 @@ every step can be swapped, measured the same way and compared on the same harnes
 | Expose docsplit to another system, a queue, or several clients with different setups | [deployment.md](deployment.md) |
 | Re-score saved runs without paying for the models again | [evals.md](evals.md#re-scoring-saved-runs-free) |
 | Understand why a run failed or missed a document | [evals.md](evals.md#debugging-a-miss) |
-| Use another tracing backend (Langfuse, OpenTelemetry) | [extending.md](extending.md#plug-in-a-tracer) |
+| See LLM spans, export traces to OpenTelemetry or Langfuse, keep content private | [observability.md](observability.md) |
+| Write my own tracing adapter | [extending.md](extending.md#plug-in-a-tracer) |
 
 ## Where things live
 
