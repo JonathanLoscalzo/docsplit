@@ -93,13 +93,13 @@ def tracer_factory_from_env(environ: Mapping[str, str] | None = None) -> Callabl
             exporters.append(ConsoleSpanExporter())
         setup_otel_provider(exporters=exporters, content=content)
 
-    from docsplit.otel import OpenTelemetryTracer
-
     def factory() -> Tracer:
         children: list[Tracer] = []
         if "memory" in tokens:
             children.append(InMemoryTracer())
         if use_otel:
+            from docsplit.otel import OpenTelemetryTracer
+
             children.append(OpenTelemetryTracer())
         return children[0] if len(children) == 1 else CompositeTracer(children)
 
