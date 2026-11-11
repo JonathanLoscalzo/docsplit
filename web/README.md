@@ -38,6 +38,8 @@ La primera vez `dev:all` crea `web/.env.local` solo (genera `CREDENTIALS_KEY` y 
 | `pnpm dev` | Solo Next, si ya tenés Supabase y el motor corriendo. |
 | `pnpm db:start` / `db:stop` | Supabase local en Docker. |
 | `pnpm db:reset` | Recrea la base: aplica migraciones y `seed.sql`. |
+| `pnpm db:new <nombre>` | Crea una migración vacía en `supabase/migrations/`. |
+| `pnpm db:push` | Aplica las migraciones a producción (antes: `npx supabase link --project-ref <ref>`). |
 | `pnpm db:test` | Prueba las reglas RLS (corre en una transacción que se descarta). |
 | `pnpm admin:add <email>` | Agrega un super-admin a la base local. |
 | `pnpm lint` / `pnpm build` | Lo mismo que corre el CI. |
@@ -70,5 +72,7 @@ En desarrollo la pantalla de login también tiene un formulario email/password, 
 - **Un botón de un formulario no hace nada**: el `Button` de shadcn es `type="button"` por defecto; dentro de un `<form>` hay que poner `type="submit"`.
 - **Después de loguearte caés en `/login` o dice "no es super-admin"**: tu email no está en `admins` (`pnpm admin:add`).
 - **El motor responde 401/403**: el token expiró (recargá) o el email no es admin.
+
+Arquitectura (con diagramas): [`../docs/web-architecture.md`](../docs/web-architecture.md).
 
 Despliegue: ver [`../docs/web-deploy.md`](../docs/web-deploy.md).
