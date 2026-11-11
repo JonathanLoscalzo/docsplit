@@ -189,7 +189,12 @@ def main(argv: list[str] | None = None) -> int:
 
         from docsplit.clients.api import create_app
 
-        uvicorn.run(create_app(service), host=args.host, port=args.port)
+        runs = None
+        if os.environ.get("SUPABASE_URL"):  # web mode: Supabase auth/storage/db behind /v1/runs
+            from docsplit.clients.runs import Supabase, runs_router
+
+            runs = runs_router(service, Supabase(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"]))
+        uvicorn.run(create_app(service, runs=runs), host=args.host, port=args.port)
     else:
         from docsplit.clients.mcp import create_mcp
 

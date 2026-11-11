@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, HTTPException
 
 from docsplit.pipeline.run_models import RunResult
 from docsplit.service import PipelineInfo, SplitRequest, SplitService, UnknownPipeline
 
 
-def create_app(service: SplitService) -> FastAPI:
+def create_app(service: SplitService, *, runs: APIRouter | None = None) -> FastAPI:
     app = FastAPI(title="docsplit", version="0.1.0")
+    if runs is not None:
+        app.include_router(runs)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
