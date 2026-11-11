@@ -18,6 +18,8 @@ every step can be swapped, measured the same way and compared on the same harnes
 | 8 | [observability.md](observability.md) | Spans, OpenTelemetry, using several backends, and keeping document content out of exports |
 | 9 | [clients.md](clients.md) | CLI, HTTP API, MCP and every environment variable |
 | 10 | [deployment.md](deployment.md) | One installation per client profile, queue consumers, what is and is not implemented |
+| 11 | [web-architecture.md](web-architecture.md) | The web client: diagrams, what does the split, roles/tenants today, migrations |
+| 12 | [web-deploy.md](web-deploy.md) | Run the web client locally and deploy it (Supabase, Cloud Run, Vercel) |
 | 11 | [plugins.md](plugins.md) | How plugins are discovered through entry points, and how to write one |
 | 12 | [extending.md](extending.md) | Write your own stage, model adapter, OCR engine, tracer or runner |
 | 13 | [development.md](development.md) | Tooling, tests, CI, releases |
