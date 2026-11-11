@@ -44,10 +44,12 @@ class SplitService:
             for name, pipe in self._pipelines.items()
         ]
 
+    def resolve(self, name: str | None) -> str:
+        name = name or self._default
+        if name not in self._pipelines:
+            raise UnknownPipeline(f"{name!r}; available: {sorted(self._pipelines)}")
+        return name
+
     async def split(self, request: SplitRequest) -> RunResult:
-        name = request.pipeline or self._default
-        try:
-            pipe = self._pipelines[name]
-        except KeyError:
-            raise UnknownPipeline(f"{name!r}; available: {sorted(self._pipelines)}") from None
+        pipe = self._pipelines[self.resolve(request.pipeline)]
         return await pipe.run(request.packet, request.checklist)
