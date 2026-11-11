@@ -25,6 +25,7 @@ export default async function ChecklistsPage() {
               </TableCell>
             </TableRow>
           ))}
+          {!data?.length && <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">Todavía no hay checklists. Creá uno arriba o guardá uno desde «Nueva división».</TableCell></TableRow>}
         </TableBody>
       </Table>
       </div>

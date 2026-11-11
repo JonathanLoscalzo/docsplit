@@ -27,8 +27,8 @@ export function RunView({ initial, filename, pdfUrl }: { initial: Run; filename:
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
+      <div className="min-w-0 space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{filename}</h1>
           <StatusBadge status={run.status} />
           <DeleteFileButton packetId={run.packet_id} filename={filename} />

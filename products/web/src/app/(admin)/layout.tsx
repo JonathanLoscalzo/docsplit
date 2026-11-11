@@ -6,6 +6,7 @@ import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarInset,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { createClient } from "@/lib/supabase/server";
 
 const NAV = [
@@ -57,9 +58,12 @@ export default async function AdminLayout({ children }: LayoutProps<"/">) {
           <form action="/auth/signout" method="post"><Button type="submit" variant="outline" size="sm" className="w-full">Salir</Button></form>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset>
-        <header className="flex h-12 items-center border-b bg-background px-3"><SidebarTrigger /></header>
-        <div className="mx-auto w-full max-w-6xl p-6 lg:p-8">{children}</div>
+      <SidebarInset className="min-w-0">
+        <header className="flex h-12 items-center justify-between border-b bg-background px-3">
+          <SidebarTrigger />
+          <ThemeToggle />
+        </header>
+        <div className="mx-auto w-full min-w-0 max-w-6xl p-6 lg:p-8">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );
