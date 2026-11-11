@@ -7,21 +7,32 @@ Flow: browser uploads a PDF to Storage -> POST /v1/runs {packet_id, checklist} (
 
 from __future__ import annotations
 
+import base64
+import json
 import logging
+import os
 import shutil
 import tempfile
 from pathlib import Path
 from typing import Any
 
 import httpx
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
 from pydantic import BaseModel
 
 from docsplit.core import pdfium
+from docsplit.core.credentials import use_credentials
 from docsplit.core.types import Checklist, Packet
 from docsplit.service import SplitRequest, SplitService, UnknownPipeline
 
 log = logging.getLogger(__name__)
+
+
+def decrypt_secret(blob: str, key_b64: str) -> dict[str, str]:
+    """AES-256-GCM, base64(iv[12] | ciphertext | tag[16]); written by the web app with the same key."""
+    raw = base64.b64decode(blob)
+    return json.loads(AESGCM(base64.b64decode(key_b64)).decrypt(raw[:12], raw[12:], None))
 
 
 class Supabase:
@@ -69,6 +80,7 @@ class Supabase:
 class RunRequest(BaseModel):
     packet_id: str
     checklist: Checklist
+    credential_id: str | None = None  # bring-your-own provider key; None = the server's own env
 
 
 class RunAccepted(BaseModel):
@@ -88,7 +100,11 @@ def runs_router(service: SplitService, db: Supabase, *, bucket: str = "packets")
         return {"email": email, "token": token}
 
     async def execute(
-        run: dict[str, Any], packet_row: dict[str, Any], checklist: Checklist, pipeline: str | None
+        run: dict[str, Any],
+        packet_row: dict[str, Any],
+        checklist: Checklist,
+        pipeline: str | None,
+        creds: dict[str, str] | None,
     ) -> None:
         tmp = Path(tempfile.mkdtemp(prefix="docsplit-run-"))
         try:
@@ -101,7 +117,8 @@ def runs_router(service: SplitService, db: Supabase, *, bucket: str = "packets")
                 page_count=pdfium.page_count(local),
                 size_bytes=local.stat().st_size,
             )
-            res = await service.split(SplitRequest(packet=packet, checklist=checklist, pipeline=pipeline))
+            with use_credentials(creds):
+                res = await service.split(SplitRequest(packet=packet, checklist=checklist, pipeline=pipeline))
             await db.update_run(
                 run["id"],
                 {
@@ -140,6 +157,13 @@ def runs_router(service: SplitService, db: Supabase, *, bucket: str = "packets")
             name = service.resolve(pipeline)
         except UnknownPipeline as exc:
             raise HTTPException(500, f"default pipeline misconfigured: {exc}") from exc
+        creds = None
+        if body.credential_id:
+            row = await db.one("provider_credentials", id=body.credential_id)
+            key = os.environ.get("CREDENTIALS_KEY")
+            if row is None or not key:
+                raise HTTPException(400, "credential not found or CREDENTIALS_KEY not configured")
+            creds = {**row["config"], **decrypt_secret(row["secret_enc"], key)}
         run = await db.insert_run(
             {
                 "owner": packet_row["owner"],
@@ -148,7 +172,7 @@ def runs_router(service: SplitService, db: Supabase, *, bucket: str = "packets")
                 "pipeline": name,
             }
         )
-        tasks.add_task(execute, run, packet_row, body.checklist, name)
+        tasks.add_task(execute, run, packet_row, body.checklist, name, creds)
         return RunAccepted(run_id=run["id"])
 
     return router
