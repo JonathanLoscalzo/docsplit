@@ -6,6 +6,7 @@ insert into auth.users (id, email, aud, role) values
 insert into admins (email) values ('rls-admin@test.local');
 insert into packets (owner, storage_path, filename) values
   ('00000000-0000-0000-0000-0000000000a1', 'a1/p.pdf', 'p.pdf');
+insert into storage.objects (bucket_id, name, owner_id) values ('packets', 'a1/p.pdf', '00000000-0000-0000-0000-0000000000a1');
 insert into provider_credentials (owner, provider, label, secret_enc) values
   ('00000000-0000-0000-0000-0000000000a1', 'openrouter', 'k', 'SECRET');
 
@@ -27,6 +28,23 @@ do $$ begin
   assert (select count(*) from packets) = 0, 'non-admin sees packets';
   assert (select count(*) from provider_credentials) = 0, 'non-admin sees credentials';
   assert (select count(*) from settings) = 0, 'non-admin sees settings';
+end $$;
+-- Storage refuses direct DELETE on its tables unless this flag is on (the Storage API turns it on itself)
+select set_config('storage.allow_delete_query', 'true', true);
+
+-- a non-admin cannot delete a PDF (RLS matches no rows) ...
+do $$ declare n int; begin
+  delete from storage.objects where bucket_id = 'packets' and name = 'a1/p.pdf';
+  get diagnostics n = row_count;
+  assert n = 0, 'non-admin deleted a PDF';
+end $$;
+
+-- ... and an admin can
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","email":"rls-admin@test.local","role":"authenticated"}', true);
+do $$ declare n int; begin
+  delete from storage.objects where bucket_id = 'packets' and name = 'a1/p.pdf';
+  get diagnostics n = row_count;
+  assert n = 1, 'admin could not delete the PDF';
 end $$;
 rollback;
 select 'RLS OK';

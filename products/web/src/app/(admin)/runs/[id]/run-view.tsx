@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { StatusBadge } from "@/components/status-badge";
+import { DeleteFileButton } from "./delete-file-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createClient } from "@/lib/supabase/client";
@@ -30,6 +31,7 @@ export function RunView({ initial, filename, pdfUrl }: { initial: Run; filename:
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{filename}</h1>
           <StatusBadge status={run.status} />
+          <DeleteFileButton packetId={run.packet_id} filename={filename} />
         </div>
         {run.error && <p className="text-sm text-destructive">{run.error}</p>}
         <RunSummary run={run} />
