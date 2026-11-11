@@ -46,3 +46,7 @@ export function parseChecklist(text: string): Checklist {
   }
   return { items };
 }
+
+export type Doc = { item_id: string; page_start: number; page_end: number };
+/** What a person decided to keep from a run (append-only; the latest one wins). */
+export type Revision = { id: string; status: "approved" | "edited"; documents: Doc[]; created_at: string };

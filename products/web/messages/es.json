@@ -94,7 +94,24 @@
     "stageTokens": "Tokens",
     "seconds": "Seg.",
     "skipped": "omitida",
-    "pdfTitle": "PDF"
+    "pdfTitle": "PDF",
+    "edit": "Editar rangos",
+    "cancel": "Cancelar",
+    "saveAsIs": "Guardar tal cual",
+    "saveChanges": "Guardar cambios",
+    "saving": "Guardando…",
+    "from": "Desde",
+    "to": "Hasta",
+    "addDoc": "Agregar documento",
+    "remove": "Quitar",
+    "rangeInvalid": "Rango inválido en “{name}”: el inicio debe ser ≥ 1 y no mayor que el fin.",
+    "revision": {
+      "approved": "Aprobada",
+      "edited": "Editada",
+      "none": "Sin revisar"
+    },
+    "savedAt": "Guardado {date}",
+    "revisionTitle": "Revisión"
   },
   "deleteFile": {
     "button": "Eliminar archivo",

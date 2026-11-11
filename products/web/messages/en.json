@@ -94,7 +94,24 @@
     "stageTokens": "Tokens",
     "seconds": "Sec.",
     "skipped": "skipped",
-    "pdfTitle": "PDF"
+    "pdfTitle": "PDF",
+    "edit": "Edit ranges",
+    "cancel": "Cancel",
+    "saveAsIs": "Save as is",
+    "saveChanges": "Save changes",
+    "saving": "Saving…",
+    "from": "From",
+    "to": "To",
+    "addDoc": "Add document",
+    "remove": "Remove",
+    "rangeInvalid": "Invalid range in “{name}”: start must be ≥ 1 and not greater than end.",
+    "revision": {
+      "approved": "Approved",
+      "edited": "Edited",
+      "none": "Unreviewed"
+    },
+    "savedAt": "Saved {date}",
+    "revisionTitle": "Review"
   },
   "deleteFile": {
     "button": "Delete file",
