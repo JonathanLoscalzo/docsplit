@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.3.0](https://github.com/JonathanLoscalzo/docsplit/compare/v0.2.0...v0.3.0) (2026-11-11)
+
+
+### Features
+
+* **web:** UI polish — fix font (Geist), indigo theme, page headers, status badges, upload dropzone ([af6eab7](https://github.com/JonathanLoscalzo/docsplit/commit/af6eab782ba7d25b2642978795fe6b853b7af6c5))
+* **web:** UI polish — fonts, theme, headers, status badges, upload field ([21d5f99](https://github.com/JonathanLoscalzo/docsplit/commit/21d5f9934eb00adad4e1c9004a4527d5004474e5))
+
+
+### Bug Fixes
+
+* **core:** memory tracing no longer imports the optional otel extra ([f01a06b](https://github.com/JonathanLoscalzo/docsplit/commit/f01a06b8157b8d5f288241d788ab5664da3b426d))
+* **web:** redirect to NEXT_PUBLIC_SITE_URL, not request.url, after OAuth callback, sign out and auth gate ([99dbc7f](https://github.com/JonathanLoscalzo/docsplit/commit/99dbc7ff57c17df0ce11fa33e42d9ec64bfdd433))
+* **web:** submit buttons in forms; add local dev scripts and README; keep uv.lock version in sync on release ([8c1ffaa](https://github.com/JonathanLoscalzo/docsplit/commit/8c1ffaaf1a854f08b7ab004511c77ff93cc3cd12))
+* **web:** submit buttons, local dev scripts + README, uv.lock sync on release ([6cdc6ea](https://github.com/JonathanLoscalzo/docsplit/commit/6cdc6eaa8b30566f4e3c2775f2bf89f44f6c3c29))
+
+
+### Documentation
+
+* **web:** architecture diagrams, migrations how-to, db:new/db:push scripts ([783054f](https://github.com/JonathanLoscalzo/docsplit/commit/783054ff02c6ad8eb257c87a9116397b076fa486))
+* **web:** architecture diagrams, what splits, access model, migrations and deploy index ([8e43872](https://github.com/JonathanLoscalzo/docsplit/commit/8e438721b9bee306554b310245f082e40e67f615))
+
 ## [0.2.0](https://github.com/JonathanLoscalzo/docsplit/compare/v0.1.0...v0.2.0) (2026-11-11)
 
 
