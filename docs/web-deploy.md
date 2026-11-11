@@ -2,12 +2,12 @@
 
 ```text
 Browser ─▶ Next.js (Vercel) ──▶ Supabase (Auth/GitHub OAuth, Postgres, Storage, Realtime)
-   server action ─▶ docsplit engine (Cloud Run) ──▶ Supabase (service key)
+   server action ─▶ docsplit product API (Cloud Run) ──▶ Supabase (service key)
 ```
 
 ## Local
 
-Ver [`web/README.md`](../web/README.md): `cd web && pnpm install && pnpm dev:all`.
+Ver [`products/web/README.md`](../products/web/README.md): `cd products/web && pnpm install && pnpm dev:all`.
 
 ## Production
 
@@ -17,9 +17,11 @@ Ver [`web/README.md`](../web/README.md): `cd web && pnpm install && pnpm dev:all
      `https://<ref>.supabase.co/auth/v1/callback`, paste the client id/secret.
    - Auth → URL configuration: Site URL = your Vercel URL.
    - Set the default pipeline: `update settings set value = '"web_default"' where key = 'default_pipeline';`
-2. **Engine** (Google Cloud Run, free tier):
+2. **Product API** (Google Cloud Run, free tier). The image is `products/api/Dockerfile` (the root `Dockerfile` is the core only):
    ```bash
-   gcloud run deploy docsplit-engine --source . --region us-central1 --allow-unauthenticated \
+   IMG=us-central1-docker.pkg.dev/<project>/docsplit/api
+   docker build -f products/api/Dockerfile -t $IMG . && docker push $IMG
+   gcloud run deploy docsplit-api --image $IMG --region us-central1 --allow-unauthenticated \
      --no-cpu-throttling --memory 1Gi --timeout 3600 \
      --set-env-vars SUPABASE_URL=https://<ref>.supabase.co \
      --set-secrets SUPABASE_SERVICE_KEY=supabase-service-key:latest,CREDENTIALS_KEY=credentials-key:latest
@@ -35,7 +37,7 @@ Ver [`web/README.md`](../web/README.md): `cd web && pnpm install && pnpm dev:all
 
 ## Things to know
 - Free Supabase projects pause after a week without activity (resume from the dashboard).
-- `web_default` reads the PDF text layer only. Scanned packets need OCR: build the engine image with the
+- `web_default` reads the PDF text layer only. Scanned packets need OCR: build the API image with the
   `docsplit-strands[ocr]` plugin and use a pipeline like `plugins/docsplit-strands/pipelines/strands_ocr_llm.yaml`
   (that plugin takes credentials from env/AWS profile, not from the Credenciales screen yet).
 - The service key and `CREDENTIALS_KEY` live only on the server side (Vercel env, Cloud Run secrets); the

@@ -177,3 +177,13 @@ def test_a_misspelled_tracing_setting_gives_a_clear_cli_error(
     assert main(["eval", "x.yaml", "--dataset", "x.json"]) == 2
     err = capsys.readouterr().err
     assert "DOCSPLIT_TRACING" in err and "langfuse" in err and "Traceback" not in err
+
+
+def test_default_tracing_does_not_need_the_otel_extra(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without the `otel` extra installed, memory tracing (the default) must still work."""
+    import sys
+
+    from docsplit.pipeline.tracing import tracer_factory_from_env
+
+    monkeypatch.setitem(sys.modules, "docsplit.otel", None)  # `import docsplit.otel` now raises ImportError
+    assert tracer_factory_from_env({})() is not None

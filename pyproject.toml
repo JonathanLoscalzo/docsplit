@@ -9,7 +9,7 @@ dependencies = ["pydantic>=2.7,<3", "pyyaml>=6", "python-dotenv>=1"]
 
 [project.optional-dependencies]
 pdf = ["pypdfium2>=4", "pillow>=10"]
-api = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27", "cryptography>=42"]
+api = ["fastapi>=0.110", "uvicorn>=0.29"]
 mcp = ["fastmcp>=2"]
 otel = ["opentelemetry-sdk>=1.25", "opentelemetry-exporter-otlp-proto-http>=1.25"]
 
@@ -36,12 +36,13 @@ dev = [
   "types-pyyaml",
   "docsplit-strands[ocr]",
   "docsplit-litellm",
+  "docsplit-api",
 ]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-testpaths = ["tests", "plugins"]
+testpaths = ["tests", "plugins", "products"]
 addopts = "-q"
 
 [tool.coverage.run]
@@ -54,7 +55,7 @@ show_missing = true
 [tool.ruff]
 line-length = 120
 target-version = "py311"
-src = ["src", "tests", "plugins/docsplit-strands/src"]
+src = ["src", "tests", "plugins/docsplit-strands/src", "products/api/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "TID", "RUF", "SIM"]
@@ -67,7 +68,7 @@ ignore = ["S101"] # asserts are fine in tests; bandit covers src
 ban-relative-imports = "all"
 
 [tool.pyright]
-include = ["src", "tests", "plugins"]
+include = ["src", "tests", "plugins", "products/api"]
 typeCheckingMode = "standard"
 pythonVersion = "3.11"
 
@@ -75,8 +76,9 @@ pythonVersion = "3.11"
 exclude_dirs = ["tests", ".venv"]
 
 [tool.uv.workspace]
-members = ["plugins/*"]
+members = ["plugins/*", "products/api"]
 
 [tool.uv.sources]
 docsplit-strands = { workspace = true }
 docsplit-litellm = { workspace = true }
+docsplit-api = { workspace = true }

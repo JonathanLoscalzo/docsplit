@@ -4,9 +4,9 @@ Internal admin UI for docsplit. Three pieces, each with one job:
 
 | Piece | Tech | Runs | Job |
 |---|---|---|---|
-| **Web** (`web/`) | Next.js | Vercel (prod) / `pnpm dev` (local) | UI, login, calls the engine from the server |
-| **Supabase** (`web/supabase/`) | Postgres, Auth, Storage, Realtime | supabase.com (prod) / Docker (local) | Users, data, PDFs, live run status, access rules (RLS) |
-| **Engine** (`src/docsplit/`) | Python, FastAPI | Cloud Run (prod) / `uv run docsplit serve` on :8000 (local) | Runs the split pipeline |
+| **Web** (`products/web/`) | Next.js | Vercel (prod) / `pnpm dev` (local) | UI, login, calls the engine from the server |
+| **Supabase** (`products/supabase/`) | Postgres, Auth, Storage, Realtime | supabase.com (prod) / Docker (local) | Users, data, PDFs, live run status, access rules (RLS) |
+| **Product API** (`products/api/`) | Python, FastAPI, uses the core as a library | Cloud Run (prod) / `uv run docsplit-api` on :8000 (local) | Auth, runs, credentials; runs the split pipeline |
 
 ```mermaid
 flowchart LR
@@ -24,7 +24,7 @@ flowchart LR
 ```
 
 Next never talks to the engine from the browser: the call goes through a server action
-(`web/src/app/(admin)/new/actions.ts`), so there is no CORS and the engine URL stays private.
+(`products/web/src/app/(admin)/new/actions.ts`), so there is no CORS and the engine URL stays private.
 
 ## One run, step by step
 
@@ -57,7 +57,7 @@ sequenceDiagram
 ## What does the split?
 
 1. The setting `settings.default_pipeline` (Postgres) names a pipeline. There is no selector in the UI.
-2. The engine loads pipeline YAMLs from the directory passed to `docsplit serve --pipelines <dir>`.
+2. The engine loads pipeline YAMLs from the directory passed to `docsplit-api --pipelines <dir>`.
    A pipeline is `optimize → extract → detect → validate` (see [pipelines.md](pipelines.md)).
 3. The model and key come from the **credential** chosen for the run (screen *Credenciales*):
    `model` (a LiteLLM id such as `openrouter/anthropic/claude-sonnet-4`) plus the encrypted secret.
@@ -65,10 +65,10 @@ sequenceDiagram
 | Environment | `--pipelines` | `default_pipeline` | Model |
 |---|---|---|---|
 | Local (`pnpm dev:all`) | `examples/pipelines` | `ocr_llm` | **simulated** (`fake_text`): finishes `succeeded` but finds no documents |
-| Production image | `deploy/pipelines` | `web_default` | real, from the user's credential (text layer only, no OCR) |
+| Production image | `products/api/pipelines` | `web_default` | real, from the user's credential (text layer only, no OCR) |
 
-To split for real locally: `PIPELINES_DIR=deploy/pipelines pnpm dev:all`, set `default_pipeline` to
-`web_default`, and add a credential. Details in [`web/README.md`](../web/README.md).
+To split for real locally: `PIPELINES_DIR=products/api/pipelines pnpm dev:all`, set `default_pipeline` to
+`web_default`, and add a credential. Details in [`products/web/README.md`](../products/web/README.md).
 
 ## Access model (today)
 
@@ -80,11 +80,11 @@ To split for real locally: `PIPELINES_DIR=deploy/pipelines pnpm dev:all`, set `d
 
 ## Database migrations
 
-Source of truth: `web/supabase/migrations/*.sql` (plain SQL, applied in filename order).
+Source of truth: `products/supabase/migrations/*.sql` (plain SQL, applied in filename order).
 
-| Task | Command (from `web/`) |
+| Task | Command (from `products/web/`) |
 |---|---|
-| Create a migration | `pnpm db:new add_something` → edit the new file in `supabase/migrations/` |
+| Create a migration | `pnpm db:new add_something` → edit the new file in `products/supabase/migrations/` |
 | Apply locally (recreates the DB, runs seed) | `pnpm db:reset` |
 | Check the access rules | `pnpm db:test` |
 | Apply to production | `npx supabase link --project-ref <ref>` once, then `pnpm db:push` |
@@ -94,4 +94,4 @@ Never edit a migration that already reached production: add a new one.
 ## Deploy
 
 Step by step in [web-deploy.md](web-deploy.md). In short: `db:push` to Supabase, `gcloud run deploy` for the
-engine (image built from the root `Dockerfile`), Vercel for `web/`. The web CI job and the Python jobs run on every PR.
+product API (image from `products/api/Dockerfile`), Vercel for `products/web/`. The web CI job and the Python jobs run on every PR.
