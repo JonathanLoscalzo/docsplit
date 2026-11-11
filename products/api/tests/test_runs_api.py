@@ -18,6 +18,12 @@ from docsplit_api.runs import Supabase, runs_router
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 PDF = (EXAMPLES / "packet" / "packet.pdf").read_bytes()
 PACKET = {"id": "pk1", "owner": "u1", "storage_path": "u1/packet.pdf"}
+SAVED_CHECKLIST = {
+    "id": "cl1",
+    "name": "Mi checklist",
+    "created_at": "2026-11-11T00:00:00+00:00",
+    "items": [{"id": "FORMULARIO", "name": "Formulario"}, {"id": "ORDENANZA", "name": "Ordenanza"}],
+}
 
 
 class FakeSupabase:
@@ -35,6 +41,8 @@ class FakeSupabase:
             return httpx.Response(200, json=[{"email": "admin@example.com"}])
         if path == "/rest/v1/packets":
             return httpx.Response(200, json=[PACKET] if q["id"] == "eq.pk1" else [])
+        if path == "/rest/v1/checklists":
+            return httpx.Response(200, json=[SAVED_CHECKLIST] if q["id"] == "eq.cl1" else [])
         if path == "/rest/v1/settings":
             return httpx.Response(200, json=[{"value": self.default_pipeline}] if self.default_pipeline else [])
         if path == "/storage/v1/object/packets/u1/packet.pdf":
@@ -140,3 +148,36 @@ async def test_run_uses_the_selected_credential(
     assert r.status_code == 202
     assert seen == {"model": "openrouter/x", "api_key": "sk-test"}
     assert current_credentials() == {}  # never leaks outside the run
+
+
+AUTH = {"Authorization": "Bearer admin-jwt"}
+
+
+async def test_run_with_a_saved_checklist_reads_it_from_the_db_and_snapshots_it(
+    registry: Registry, fake: FakeSupabase
+) -> None:
+    async with client(registry, fake) as http:
+        r = await http.post("/v1/runs", json={"packet_id": "pk1", "checklist_id": "cl1"}, headers=AUTH)
+    assert r.status_code == 202
+    snapshot = fake.runs["run1"]["checklist"]
+    assert [i["id"] for i in snapshot["items"]] == ["FORMULARIO", "ORDENANZA"]
+    assert (
+        snapshot["version"] == "2026-11-11T00:00:00+00:00"
+    )  # a run keeps what it ran with, even if the library changes
+
+
+async def test_unknown_saved_checklist_is_404(registry: Registry, fake: FakeSupabase) -> None:
+    async with client(registry, fake) as http:
+        r = await http.post("/v1/runs", json={"packet_id": "pk1", "checklist_id": "nope"}, headers=AUTH)
+    assert r.status_code == 404 and not fake.runs
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [{}, {"checklist": {"items": [{"id": "A", "name": "A"}]}, "checklist_id": "cl1"}],
+    ids=["neither", "both"],
+)
+async def test_exactly_one_checklist_source(registry: Registry, fake: FakeSupabase, extra: dict[str, object]) -> None:
+    async with client(registry, fake) as http:
+        r = await http.post("/v1/runs", json={"packet_id": "pk1", **extra}, headers=AUTH)
+    assert r.status_code == 422 and not fake.runs

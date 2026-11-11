@@ -33,6 +33,7 @@ export function RunView({ initial, filename, pdfUrl }: { initial: Run; filename:
         </div>
         {run.error && <p className="text-sm text-destructive">{run.error}</p>}
         <RunSummary run={run} />
+        <ChecklistUsed run={run} />
         {(run.status === "queued" || run.status === "running") && <p className="text-sm text-muted-foreground">Procesando…</p>}
 
         {out && (
@@ -118,6 +119,24 @@ function RunSummary({ run }: { run: Run }) {
           {stat("Costo", run.cost != null ? `USD ${Number(run.cost).toLocaleString("es-AR", { maximumFractionDigits: Number(run.cost) < 0.01 ? 5 : 3 })}` : "—")}
           {stat("Duración", run.duration_ms != null ? `${(run.duration_ms / 1000).toFixed(1)} s` : "—")}
         </dl>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ChecklistUsed({ run }: { run: Run }) {
+  return (
+    <Card>
+      <CardHeader><CardTitle>Checklist usado</CardTitle></CardHeader>
+      <CardContent>
+        <ul className="space-y-1 text-sm">
+          {run.checklist.items.map((i) => (
+            <li key={i.id} className="flex gap-2">
+              <span className="w-28 shrink-0 font-mono text-xs text-muted-foreground">{i.id}</span>
+              <span>{i.name}</span>
+            </li>
+          ))}
+        </ul>
       </CardContent>
     </Card>
   );

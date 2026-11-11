@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Upload } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +17,8 @@ export function NewRunForm({ checklists, credentials }: { checklists: Saved[]; c
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState('[\n  {"id": "FORM_A", "name": "Formulario A"}\n]');
+  const [savedId, setSavedId] = useState(""); // library checklist in use ("" = the one typed below)
+  const [saveAs, setSaveAs] = useState("");
   const [credential, setCredential] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -35,7 +38,13 @@ export function NewRunForm({ checklists, credentials }: { checklists: Saved[]; c
         .select("id")
         .single();
       if (e) return setError(e.message);
-      const res = await startRun(packet.id, text, credential);
+      const res = await startRun({
+        packetId: packet.id,
+        checklistId: savedId || undefined,
+        checklistText: savedId ? undefined : text,
+        saveAs: savedId ? undefined : saveAs,
+        credentialId: credential,
+      });
       if (res.error) return setError(res.error);
       router.push(`/runs/${res.runId}`);
     });
@@ -59,17 +68,31 @@ export function NewRunForm({ checklists, credentials }: { checklists: Saved[]; c
         {checklists.length > 0 && (
           <select
             className="h-9 w-full rounded-md border bg-background px-2 text-sm"
-            defaultValue=""
+            value={savedId}
             onChange={(e) => {
               const c = checklists.find((x) => x.id === e.target.value);
+              setSavedId(e.target.value);
               if (c) setText(JSON.stringify(c.items, null, 2));
             }}
           >
-            <option value="">Checklist guardado…</option>
+            <option value="">Escribir uno nuevo…</option>
             {checklists.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         )}
-        <Textarea rows={8} className="font-mono text-xs" value={text} onChange={(e) => setText(e.target.value)} />
+        <Textarea
+          rows={8}
+          className="font-mono text-xs"
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setSavedId(""); // edited: it is no longer the saved one, it goes inline
+          }}
+        />
+        {savedId ? (
+          <p className="text-xs text-muted-foreground">Se usa el checklist guardado tal cual está en la biblioteca.</p>
+        ) : (
+          <Input value={saveAs} onChange={(e) => setSaveAs(e.target.value)} placeholder="Guardar en la biblioteca como… (opcional)" />
+        )}
         <Label>Modelo y credencial</Label>
         <select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={credential} onChange={(e) => setCredential(e.target.value)}>
           <option value="">Credencial: la del servidor</option>
