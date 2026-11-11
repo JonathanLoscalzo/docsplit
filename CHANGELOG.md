@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.0](https://github.com/JonathanLoscalzo/docsplit/compare/v0.5.0...v0.6.0) (2026-11-11)
+
+
+### Features
+
+* **api:** optional OCR image for scanned PDFs (web 12) ([#58](https://github.com/JonathanLoscalzo/docsplit/issues/58)) ([c939f59](https://github.com/JonathanLoscalzo/docsplit/commit/c939f59b45ca94a245fa45e03a3ce94e17bb096d))
+* **web:** edit library checklists (web 15, part 2) ([#57](https://github.com/JonathanLoscalzo/docsplit/issues/57)) ([703c17a](https://github.com/JonathanLoscalzo/docsplit/commit/703c17a25433e8a6fc695f8c5ed0601ea27401cb))
+* **web:** review a run — edit page ranges and save revisions (web 20) ([#55](https://github.com/JonathanLoscalzo/docsplit/issues/55)) ([7e0739d](https://github.com/JonathanLoscalzo/docsplit/commit/7e0739d9d9254da5d98698bc0c4f3b0b0cbf74d0))
+
 ## [0.5.0](https://github.com/JonathanLoscalzo/docsplit/compare/v0.4.0...v0.5.0) (2026-11-11)
 
 

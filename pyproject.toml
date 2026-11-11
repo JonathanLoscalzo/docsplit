@@ -1,6 +1,6 @@
 [project]
 name = "docsplit"
-version = "0.5.0"
+version = "0.6.0"
 description = "Modular, asyncio-first pipeline for splitting multi-document PDF packets: swappable stages, per-stage metadata, and thin clients (CLI, FastAPI, MCP)."
 readme = "README.md"
 requires-python = ">=3.11"
