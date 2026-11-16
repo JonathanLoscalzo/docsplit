@@ -11,3 +11,5 @@ build/
 .env
 
 tmp/
+
+.DS_Store
