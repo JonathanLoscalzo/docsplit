@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/JonathanLoscalzo/docsplit/compare/v0.6.1...v0.6.2) (2026-11-16)
+
+
+### Bug Fixes
+
+* add .DS_Store to .gitignore ([5a401fa](https://github.com/JonathanLoscalzo/docsplit/commit/5a401fa5ba5f45db9ee952783b796cdd8c7743ba))
+
 ## [0.6.1](https://github.com/JonathanLoscalzo/docsplit/compare/v0.6.0...v0.6.1) (2026-11-11)
 
 
